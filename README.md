@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ni Wallet
 
-## Getting Started
+Aplicación web de gestión de finanzas personales construida con Next.js y React.
 
-First, run the development server:
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Metadata y SEO
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+La identidad y descripción se centralizan en `lib/site.ts`. El layout incluye títulos, Open Graph, tarjetas de Twitter, íconos de navegador y Apple, idioma español y color del tema.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+En Vercel se utiliza automáticamente `VERCEL_PROJECT_PRODUCTION_URL` para canonical, imágenes sociales y sitemap. Actualmente el dominio público es `https://ni-wallet.vercel.app`. Esta variable selecciona un dominio propio de producción cuando existe, o el dominio `vercel.app` del proyecto. No se usa la URL temporal de cada deployment. Mantén habilitada la opción de Vercel que expone las variables de sistema.
 
-## Learn More
+Si necesitas elegir explícitamente un dominio, configura `SITE_URL` con su origen completo (por ejemplo, `https://tu-dominio.com`) **antes de compilar**. Tiene prioridad sobre la detección de Vercel. Al cambiar de dominio, elimina o actualiza esa variable si la habías definido y realiza un nuevo despliegue.
 
-To learn more about Next.js, take a look at the following resources:
+Los despliegues Preview y Development de Vercel emiten `noindex`, robots bloqueado y sitemap vacío, incluso si conocen el dominio de producción. En local sucede lo mismo si no defines `SITE_URL`. En Production se permite indexar cuando hay un dominio disponible.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La portada todavía es la plantilla inicial de Next.js; sustituye su contenido antes de habilitar la indexación. Al crear más páginas públicas, agrega sus URLs al sitemap y define su canonical propio. Las futuras páginas de cuentas y movimientos necesitan autenticación y metadata `noindex`; robots.txt no restringe el acceso a datos.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## PWA
 
-## Deploy on Vercel
+`app/manifest.ts` genera `/manifest.webmanifest`, enlazado automáticamente por Next.js. Incluye íconos de 192 y 512 px y una variante apta para máscaras, derivados del logo con margen seguro. `public/docs/manifest.json` conserva una copia compatible del manifest original; actualiza ambas si cambias la identidad. El browserconfig conserva sus rutas corregidas.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+El service worker se registra solo en producción. Guarda únicamente `/offline.html` para mostrar un mensaje al navegar sin conexión. No permite gestionar finanzas offline ni almacena páginas, respuestas de API o movimientos.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Para verificar la instalación:
+
+```bash
+pnpm build
+pnpm start
+```
+
+Abre localhost o un despliegue HTTPS. En DevTools → Application revisa Manifest, Service Workers y los íconos. Recarga una vez para que el worker controle la página, activa Offline e intenta navegar: debe aparecer la pantalla de desconexión. Vuelve a activar la red para reintentar. La opción de instalar depende del navegador; en iOS se usa Compartir → Agregar a inicio.
+
+## Verificación
+
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+```
