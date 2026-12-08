@@ -1,0 +1,2 @@
+# Los tests del worker viven junto a public/sw.js, pero no son assets públicos.
+public/tests/

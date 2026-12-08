@@ -7,19 +7,33 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith("ni-wallet-offline-") && key !== CACHE)
-        .map((key) => caches.delete(key)),
-    )).then(() => self.clients.claim()),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter(
+              (key) => key.startsWith("ni-wallet-offline-") && key !== CACHE,
+            )
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
   );
 });
 
 // Solo se guarda la pantalla de desconexión; las respuestas financieras no se cachean.
 self.addEventListener("fetch", (event) => {
-  if (event.request.mode !== "navigate" || event.request.method !== "GET" ||
-      new URL(event.request.url).origin !== self.location.origin) return;
+  if (
+    event.request.mode !== "navigate" ||
+    event.request.method !== "GET" ||
+    new URL(event.request.url).origin !== self.location.origin
+  )
+    return;
 
-  event.respondWith(fetch(event.request).catch(async () =>
-    (await caches.match(OFFLINE_URL)) || Response.error(),
-  ));
+  event.respondWith(
+    fetch(event.request).catch(
+      async () => (await caches.match(OFFLINE_URL)) || Response.error(),
+    ),
+  );
 });
