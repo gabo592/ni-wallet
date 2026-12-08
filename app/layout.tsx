@@ -1,17 +1,19 @@
-import type { Metadata, Viewport } from "next";
-import { site } from "@/lib/site";
-import { PwaRegistration } from "./pwa-registration";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { site } from '@/lib/site';
+import { PwaRegistration } from './pwa-registration';
+import { Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
@@ -19,48 +21,69 @@ export const metadata: Metadata = {
   applicationName: site.name,
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
-  category: "finance",
+  category: 'finance',
   ...(site.url && { alternates: { canonical: site.url } }),
   robots: { index: site.indexable, follow: site.indexable },
   openGraph: {
-    type: "website",
-    locale: "es_NI",
+    type: 'website',
+    locale: 'es_NI',
     siteName: site.name,
     title: site.title,
     description: site.description,
-    ...(site.url && { url: site.url, images: [{ url: "/images/social.png", width: 1200, height: 630, alt: "Ni Wallet — Finanzas personales" }] }),
+    ...(site.url && {
+      url: site.url,
+      images: [
+        {
+          url: '/images/social.png',
+          width: 1200,
+          height: 630,
+          alt: 'Ni Wallet — Finanzas personales',
+        },
+      ],
+    }),
   },
   twitter: {
-    card: "summary_large_image",
+    card: 'summary_large_image',
     title: site.title,
     description: site.description,
-    ...(site.url && { images: ["/images/social.png"] }),
+    ...(site.url && { images: ['/images/social.png'] }),
   },
   icons: {
     icon: [
-      { url: "/images/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/images/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: '/images/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/images/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
     ],
-    apple: [{ url: "/images/apple-icon-180x180.png", sizes: "180x180", type: "image/png" }],
+    apple: [
+      {
+        url: '/images/apple-icon-180x180.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+    ],
   },
-  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: 'default' },
   formatDetection: { telephone: false },
-  other: { "msapplication-config": "/docs/browserconfig.xml" },
+  other: { 'msapplication-config': '/docs/browserconfig.xml' },
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
   themeColor: site.themeColor,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<PwaRegistration /></body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <PwaRegistration />
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
