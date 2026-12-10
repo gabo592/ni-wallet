@@ -19,7 +19,7 @@ describe('ModeToggle', () => {
     });
     const user = userEvent.setup();
     render(<ModeToggle />);
-    await user.click(screen.getByRole('button', { name: 'Toggle theme' }));
+    await user.click(document.querySelector('[data-test-id="theme-toggle"]')!);
     await user.click(await screen.findByRole('menuitem', { name: label }));
     expect(setTheme).toHaveBeenCalledWith(theme);
   });

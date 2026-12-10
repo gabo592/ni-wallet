@@ -5,25 +5,25 @@ test.describe('Theme preferences', () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/');
+    await page.goto('/auth/login');
     const html = page.locator('html');
     await expect(html).toHaveClass(/dark/);
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html).toHaveClass(/light/);
 
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await page.locator('[data-test-id="theme-toggle"]').click();
     await page.getByRole('menuitem', { name: 'Oscuro', exact: true }).click();
     await expect(html).toHaveClass(/dark/);
     await page.reload();
     await expect(html).toHaveClass(/dark/);
 
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await page.locator('[data-test-id="theme-toggle"]').click();
     await page.getByRole('menuitem', { name: 'Claro', exact: true }).click();
     await expect(html).toHaveClass(/light/);
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(html).toHaveClass(/light/);
 
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await page.locator('[data-test-id="theme-toggle"]').click();
     await page.getByRole('menuitem', { name: 'Sistema', exact: true }).click();
     await expect(html).toHaveClass(/dark/);
     await page.emulateMedia({ colorScheme: 'light' });

@@ -54,7 +54,8 @@ Feature-based architecture with lightweight internal layers. Keep directories at
 
 ```text
 app/                        Routes, layouts, metadata, loading states, and error boundaries
-  (public)/                 Public pages; the home page remains at /
+  (private)/                App routes; the app entry remains at /
+  (public)/                 Only auth routes are public for now
   providers.tsx             Shared client providers
 features/<module>/          UI and logic for each feature
   components/               Feature-specific components
@@ -91,8 +92,8 @@ proxy.ts                    Session refresh entry point for explicitly matched r
 
 - Use `@supabase/ssr` and `@supabase/supabase-js`. Separate clients live in `lib/supabase/client.ts` and `server.ts`; create the server client per request, never as a global singleton.
 - Public variables: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `.env.example` contains no secrets. Never put secret/service_role keys in public variables, client code, logs, or documentation.
-- The public home page must work without credentials. Operations using Supabase must fail clearly when variables are missing. Do not replace missing configuration with fake data.
-- `proxy.ts` refreshes sessions; its current matcher covers `/dashboard` and `/auth`. Extend it when adding routes that read or write sessions, including future login/signup routes. Do not refresh sessions on assets, metadata, or public pages that do not use sessions.
+- The app entry at `/` is private and redirects unauthenticated visitors to `/auth/login`. Only `/auth` and its subroutes are public pages for now. Operations using Supabase must fail clearly when variables are missing. Do not replace missing configuration with fake data.
+- `proxy.ts` refreshes sessions for app and auth routes. Its matcher excludes Next.js internals, Vercel metrics, image/document assets, metadata and PWA resources. Keep these resources outside auth redirects. Public auth paths must match `/auth` or `/auth/`, never a loose prefix such as `/authentication`.
 - Preserve refreshed cookies and cache prevention headers when constructing proxy responses. When returning a redirect or another response, copy the relevant cookies and headers.
 - Never authorize based only on `getSession()`. `getCurrentUser()` uses `getUser()` to verify identity; `requireUser()` rejects unauthenticated users. Check identity for every private read/mutation and permissions for the resource; the proxy or a layout does not replace authorization.
 - RLS is mandatory for user data, with policies for each allowed operation. Storage requires its own policies. Use the public key with the user's session; do not use privileged keys for routine CRUD operations.
@@ -105,7 +106,7 @@ proxy.ts                    Session refresh entry point for explicitly matched r
 - Maintain metadata per public route and include only real public pages in the sitemap. Future private routes require authentication and `noindex`; robots.txt does not protect data.
 - The primary manifest is `app/manifest.ts`; keep the compatibility copy `public/docs/manifest.json` synchronized when identity changes.
 - The production service worker only caches the offline screen. Do not cache financial responses, sessions, or private APIs. The app does not yet support offline financial management.
-- ModeToggle remains on the home page. Login, callback, dashboard, and the financial schema are not implemented; Supabase helpers are initial infrastructure, not a complete authentication flow.
+- ModeToggle remains on the app entry and login screen. Login UI is implemented but form submission is not connected to Supabase. Callback, dashboard, and the financial schema are not implemented. Both route groups use `noindex`; the sitemap is empty until indexable public product pages exist.
 
 ## Test organization and conventions
 

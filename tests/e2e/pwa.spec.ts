@@ -48,8 +48,6 @@ test.describe('PWA', () => {
     ).toBeVisible();
     await context.setOffline(false);
     await page.getByRole('link', { name: 'Volver a intentar' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Toggle theme' }),
-    ).toBeVisible();
+    await expect(page.locator('[data-test-id="theme-toggle"]')).toBeVisible();
   });
 });

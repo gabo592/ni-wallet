@@ -18,21 +18,42 @@ export function ModeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="icon">
+          <Button
+            id="theme-toggle"
+            data-test-id="theme-toggle"
+            variant="outline"
+            size="icon"
+          >
             <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
             <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">Cambiar tema</span>
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme('light')}>
+      <DropdownMenuContent
+        id="theme-menu"
+        data-test-id="theme-menu"
+        align="end"
+      >
+        <DropdownMenuItem
+          id="theme-light"
+          data-test-id="theme-light"
+          onClick={() => setTheme('light')}
+        >
           Claro
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('dark')}>
+        <DropdownMenuItem
+          id="theme-dark"
+          data-test-id="theme-dark"
+          onClick={() => setTheme('dark')}
+        >
           Oscuro
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('system')}>
+        <DropdownMenuItem
+          id="theme-system"
+          data-test-id="theme-system"
+          onClick={() => setTheme('system')}
+        >
           Sistema
         </DropdownMenuItem>
       </DropdownMenuContent>
