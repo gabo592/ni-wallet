@@ -1,11 +1,13 @@
-import type { NextRequest } from 'next/server';
+import { type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/proxy';
 
-export function proxy(request: NextRequest) {
-  return updateSession(request);
+export async function proxy(request: NextRequest) {
+  return await updateSession(request);
 }
 
-// Solo rutas que utilizan sesión. Amplía este listado al agregar nuevas rutas autenticadas.
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth/:path*'],
+  matcher: [
+    // App and auth routes use sessions; infrastructure and PWA assets do not.
+    '/((?!_next(?:/|$)|_vercel(?:/|$)|images(?:/|$)|docs(?:/|$)|favicon\\.ico$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|sw\\.js$|offline\\.html$).*)',
+  ],
 };
