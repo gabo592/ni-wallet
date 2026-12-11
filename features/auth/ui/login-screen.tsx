@@ -1,5 +1,3 @@
-'use client';
-
 import { AppLogo } from '@/components/common/app-logo';
 import { ModeToggle } from '@/components/common/mode-toggle';
 import {

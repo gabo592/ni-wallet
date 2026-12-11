@@ -1,11 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useGuardedSubmit } from '@/hooks/use-guarded-submit';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { LoginFormSchema } from '../models/types';
+import type { LoginFormSchema } from '../models/types';
 import { loginFormSchema } from '../models/schemas';
 import { login } from '../server/actions';
 
@@ -17,6 +18,8 @@ export const useLoginForm = () => {
   const form = useForm<LoginFormSchema>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: { email: '', password: '' },
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
   });
 
   function onInvalidSubmit() {
@@ -73,7 +76,12 @@ export const useLoginForm = () => {
     setShowPassword((visible) => !visible);
   }
 
+  const onFormSubmit = useGuardedSubmit((event) =>
+    form.handleSubmit(onSubmit, onInvalidSubmit)(event),
+  );
+
   return {
+    onFormSubmit,
     form,
     onSubmit,
     onInvalidSubmit,

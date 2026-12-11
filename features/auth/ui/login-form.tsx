@@ -23,8 +23,7 @@ import { useLoginForm } from '../hooks/use-login-form';
 export function LoginForm() {
   const {
     form,
-    onSubmit,
-    onInvalidSubmit,
+    onFormSubmit,
     pending,
     showPassword,
     togglePasswordVisibility,
@@ -35,8 +34,15 @@ export function LoginForm() {
       id="login-form"
       data-test-id="login-form"
       noValidate
-      onSubmit={form.handleSubmit(onSubmit, onInvalidSubmit)}
+      onSubmit={onFormSubmit}
     >
+      <p
+        id="login-required-hint"
+        data-test-id="login-required-hint"
+        className="mb-5 text-xs text-muted-foreground"
+      >
+        Los campos con * son obligatorios.
+      </p>
       <FieldGroup
         id="login-fields"
         data-test-id="login-fields"
@@ -56,12 +62,13 @@ export function LoginForm() {
                 data-test-id="login-email-label"
                 htmlFor="login-email"
               >
-                Correo electrónico
+                Correo electrónico *
               </FieldLabel>
               <Input
                 {...field}
                 id="login-email"
                 data-test-id="login-email"
+                aria-required="true"
                 type="email"
                 className="h-12 px-3.5"
                 aria-invalid={fieldState.invalid}
@@ -97,7 +104,7 @@ export function LoginForm() {
                 data-test-id="login-password-label"
                 htmlFor="login-password"
               >
-                Contraseña
+                Contraseña *
               </FieldLabel>
               <InputGroup
                 id="login-password-control"
@@ -108,6 +115,7 @@ export function LoginForm() {
                   {...field}
                   id="login-password"
                   data-test-id="login-password"
+                  aria-required="true"
                   type={showPassword ? 'text' : 'password'}
                   className="h-12 px-3.5"
                   aria-invalid={fieldState.invalid}
@@ -152,19 +160,25 @@ export function LoginForm() {
             </Field>
           )}
         />
-        <Button
-          id="login-submit"
-          data-test-id="login-submit"
-          type="submit"
-          className="mt-1 h-12 w-full gap-2"
-          disabled={pending}
+        <Field
+          id="login-actions"
+          data-test-id="login-actions"
+          orientation="horizontal"
         >
-          {pending ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : null}
-          {pending ? 'Iniciando sesión…' : 'Iniciar sesión'}
-          {!pending && <ArrowRight aria-hidden="true" />}
-        </Button>
+          <Button
+            id="login-submit"
+            data-test-id="login-submit"
+            type="submit"
+            className="mt-1 h-12 w-full gap-2"
+            disabled={pending}
+          >
+            {pending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : null}
+            {pending ? 'Iniciando sesión…' : 'Iniciar sesión'}
+            {!pending && <ArrowRight aria-hidden="true" />}
+          </Button>
+        </Field>
       </FieldGroup>
       <div
         id="login-register"

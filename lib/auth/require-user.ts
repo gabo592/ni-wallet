@@ -6,7 +6,7 @@ export async function requireUser() {
   const user = await getCurrentUser();
 
   if (!user) {
-    throw new Error('Debes iniciar sesión para realizar esta operación.');
+    throw new Error('Authentication is required for this operation.');
   }
 
   return user;

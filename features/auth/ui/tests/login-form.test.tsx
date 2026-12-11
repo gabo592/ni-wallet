@@ -1,4 +1,10 @@
-import { act, render, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
@@ -15,6 +21,26 @@ function element(id: string) {
 }
 
 describe('LoginForm', () => {
+  it('marks required fields and validates on blur without initial errors', async () => {
+    render(<LoginForm />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(element('login-email')).toHaveAttribute('aria-required', 'true');
+    expect(element('login-password')).toHaveAttribute('aria-required', 'true');
+    expect(
+      screen.getByText('Los campos con * son obligatorios.'),
+    ).toBeVisible();
+    expect(element('login-actions')).toHaveAttribute(
+      'data-orientation',
+      'horizontal',
+    );
+    const user = userEvent.setup();
+    await user.click(element('login-email'));
+    await user.tab();
+    expect(
+      await screen.findByText('Debe proporcionar un correo electrónico válido'),
+    ).toBeVisible();
+    expect(login).not.toHaveBeenCalled();
+  });
   it('associates errors with invalid fields and avoids contacting Auth', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
@@ -75,6 +101,11 @@ describe('LoginForm', () => {
     await waitFor(() => expect(element('login-submit')).toBeDisabled());
     expect(element('login-submit')).toHaveTextContent('Iniciando sesión…');
     expect(navigation.replace).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.submit(element('login-form'));
+    });
+    expect(login).toHaveBeenCalledOnce();
+    expect(element('login-submit')).toBeDisabled();
     await act(async () => {
       resolve({ status: 'authenticated' });
     });

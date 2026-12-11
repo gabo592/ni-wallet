@@ -6,9 +6,7 @@ test.describe('PWA', () => {
     request,
   }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(
-      'Ni Wallet | Gestión de finanzas personales',
-    );
+    await expect(page).toHaveTitle('Iniciar sesión | Ni Wallet');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
       'href',

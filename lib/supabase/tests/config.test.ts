@@ -9,7 +9,7 @@ describe('config', () => {
   ])('rejects incomplete configuration', (url, key) => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', url);
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', key);
-    expect(getSupabaseConfig).toThrow('Configura NEXT_PUBLIC_SUPABASE_URL');
+    expect(getSupabaseConfig).toThrow('Set NEXT_PUBLIC_SUPABASE_URL');
   });
 
   it('returns the public configuration', () => {

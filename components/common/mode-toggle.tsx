@@ -1,7 +1,7 @@
 'use client';
 
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { useModeToggle } from './hooks/use-mode-toggle';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function ModeToggle() {
-  const { setTheme } = useTheme();
+  const { selectLight, selectDark, selectSystem } = useModeToggle();
 
   return (
     <DropdownMenu>
@@ -38,21 +38,21 @@ export function ModeToggle() {
         <DropdownMenuItem
           id="theme-light"
           data-test-id="theme-light"
-          onClick={() => setTheme('light')}
+          onClick={selectLight}
         >
           Claro
         </DropdownMenuItem>
         <DropdownMenuItem
           id="theme-dark"
           data-test-id="theme-dark"
-          onClick={() => setTheme('dark')}
+          onClick={selectDark}
         >
           Oscuro
         </DropdownMenuItem>
         <DropdownMenuItem
           id="theme-system"
           data-test-id="theme-system"
-          onClick={() => setTheme('system')}
+          onClick={selectSystem}
         >
           Sistema
         </DropdownMenuItem>

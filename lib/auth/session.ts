@@ -7,7 +7,7 @@ export async function getCurrentUser() {
   const { data, error } = await supabase.auth.getUser();
 
   if (error) {
-    // Sesión ausente/expirada no equivale a una caída del servicio de autenticación.
+    // Missing or expired sessions are distinct from an Auth service outage.
     if (
       error.name === 'AuthSessionMissingError' ||
       error.status === 401 ||

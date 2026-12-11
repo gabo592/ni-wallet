@@ -40,6 +40,16 @@ describe('InputGroup', () => {
     expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
     expect(screen.getByRole('button')).toHaveAttribute('data-size', 'xs');
   });
+  it('focuses a textarea when its addon is clicked', async () => {
+    render(
+      <InputGroup>
+        <InputGroupAddon>Notas</InputGroupAddon>
+        <InputGroupTextarea aria-label="Notas" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByText('Notas'));
+    expect(screen.getByRole('textbox', { name: 'Notas' })).toHaveFocus();
+  });
   it('handles addon clicks when there is no input', async () => {
     const user = userEvent.setup();
     render(<InputGroupAddon>Sin entrada</InputGroupAddon>);

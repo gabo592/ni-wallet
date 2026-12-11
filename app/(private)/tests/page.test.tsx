@@ -1,20 +1,12 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { Providers } from '@/app/providers';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import Home from '../page';
-
+vi.mock('@/features/home/ui/home-screen', () => ({
+  HomeScreen: () => <p>Inicio privado</p>,
+}));
 describe('Private app home page', () => {
-  it('renders the theme selector on the app entry page', () => {
-    render(
-      <Providers>
-        <Home />
-      </Providers>,
-    );
-    expect(
-      document.querySelector('[data-test-id="theme-toggle"]')!,
-    ).toBeVisible();
-    expect(
-      document.querySelector('[data-test-id="app-main"]')!,
-    ).toBeInTheDocument();
+  it('composes the home screen', () => {
+    render(<Home />);
+    expect(screen.getByText('Inicio privado')).toBeVisible();
   });
 });

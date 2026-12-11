@@ -12,6 +12,13 @@ describe('site', () => {
     ],
     [undefined, 'wallet.example', 'production', 'https://wallet.example', true],
     [
+      'http://localhost:3000/path',
+      undefined,
+      undefined,
+      'http://localhost:3000',
+      true,
+    ],
+    [
       undefined,
       'ni-wallet.vercel.app',
       'preview',
@@ -69,5 +76,16 @@ describe('site', () => {
     vi.resetModules();
     vi.stubEnv('SITE_URL', 'invalid-url');
     await expect(import('../site')).rejects.toThrow();
+  });
+  it.each([
+    'data:text/plain,test',
+    'ftp://wallet.example',
+    'javascript:void(0)',
+  ])('rejects a non-HTTP site URL: %s', async (url) => {
+    vi.resetModules();
+    vi.stubEnv('SITE_URL', url);
+    await expect(import('../site')).rejects.toThrow(
+      'The site URL must use HTTP or HTTPS.',
+    );
   });
 });

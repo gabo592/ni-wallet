@@ -1,6 +1,13 @@
-import z from 'zod';
+import type z from 'zod';
 
-import { loginFormSchema, registerFormSchema } from './schemas';
+import type { loginFormSchema, registerFormSchema } from './schemas';
+
+export interface Viewer {
+  name: string;
+  email: string;
+  initial: string;
+  image?: string;
+}
 
 type LoginFormSchema = z.infer<typeof loginFormSchema>;
 
@@ -22,9 +29,13 @@ type RegisterResult =
       fieldErrors?: Partial<Record<keyof RegisterFormSchema, string[]>>;
     };
 
+type LogoutResult =
+  { status: 'success' } | { status: 'error'; message: string };
+
 export type {
   LoginFormSchema,
   LoginResult,
   RegisterFormSchema,
   RegisterResult,
+  LogoutResult,
 };

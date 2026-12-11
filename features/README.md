@@ -1,19 +1,70 @@
-# Product modules
+# Feature development
 
-Create each module when implementing its functionality: `auth`, `accounts`, `transactions`, `categories`, `budgets`, and `reports` are the planned boundaries, not features that have already been implemented.
+[AGENTS.md](../AGENTS.md) defines the project rules. [Auth](./auth/README.md) is the implemented reference for forms, Server Actions, and feedback.
+
+## Structure and dependencies
 
 ```text
-features/transactions/
-  components/       # Feature-specific UI; Server Components by default
+app/(private)/<route>/page.tsx  → composes a Screen
+features/<module>/
+  ui/
+    <module>-screen.tsx
+    <module>-form.tsx
+    tests/
+      <module>-screen.test.tsx
+      <module>-form.test.tsx
+  hooks/
+    use-<module>-form.ts
+    tests/
+      use-<module>-form.test.ts
+  models/
+    schemas.ts
+    types.ts
+    tests/
+      schemas.test.ts
   server/
-    queries.ts      # Reads; import 'server-only'
-    actions.ts      # Mutations; 'use server', validate and authorize
-  schemas.ts        # Shareable validation without server dependencies
-  types.ts          # Module types; do not duplicate the generated schema
+    actions.ts
+    queries.ts                 # only when reads exist
+    tests/
+      actions.test.ts
+      queries.test.ts
 ```
 
-`app` imports modules; modules may import `lib` and shared components. `lib` and shared components must not import modules. Avoid importing other modules' internal implementations and barrel files that mix client/server code.
+Create files only when they have a real implementation. Directory/file names use kebab-case; screen components are named `*Screen`.
 
-A Server Action validates inputs, calls `requireUser()`, and performs an operation using the user's Supabase client. Private reads must also verify the user. Select only the necessary fields before passing data to Client Components. Reuse business functions when there is real logic; do not create generic repositories or classes that only forward SDK calls.
+Follow **UI → custom hook → models / server / utils**:
 
-Session infrastructure already lives in `lib/auth` and `lib/supabase`. Future sign-in forms and flows belong in `features/auth`. Login, callback, and dashboard are not implemented yet.
+- `page.tsx` remains a Server Component and only composes its feature screen.
+- Screens may be Server or Client Components as needed. UI composes shadcn and binds hook properties/handlers; it does not coordinate requests.
+- Hooks own React Hook Form, events, password visibility, interactive validation, awaited submission, Sonner, and navigation.
+- `models/schemas.ts` defines shared Zod validation; `models/types.ts` contains form types and discriminated action results.
+- `server/actions.ts` starts with `'use server'`, validates inputs, and coordinates mutations through a per-request Supabase client. Private reads use `server-only` and verify identity/permissions.
+- `app` consumes `features`; features consume `lib` and shared components. Infrastructure/shared UI must not import features or routes. Respect these boundaries with relative imports too.
+
+Do not create hooks that only return constants, generic repositories, forwarding-only layers, or barrels mixing server/client modules.
+
+## Forms and state
+
+Use Zod, React Hook Form, and the installed resolver. Server Actions validate again: client validation is not authorization or a trust boundary. Use `flattenError(error)` for field errors; avoid deprecated APIs.
+
+The hook's handler must be `async` and `await` the action. Expose `formState.isSubmitting` as `pending`, disable submit, and guard concurrent calls. Do not add React Query or a second loading state for a simple mutation. Introduce additional tools only for a concrete need.
+
+Login, registration, and profile hooks expose `onFormSubmit` through `hooks/use-guarded-submit.ts`. This guard runs before React Hook Form starts handling an event, so repeated submissions cannot reset `isSubmitting` while the first action is pending. It prevents the native submit event even when ignoring a duplicate and releases the guard after success or failure. RHF remains the only source of pending UI state.
+
+Actions return discriminated unions with statuses, safe messages, and optional field errors. Hooks apply field errors with `setError`, handle transport failures, and choose toast/navigation behavior. Prefer `switch` for variants/provider codes; simple guards may remain `if` statements.
+
+Mark required fields with `*`, explain the marker, and set `aria-required`. Validate on blur/submit without initial errors. Optional empty inputs must remain valid. Registration email validates exclusively on blur/submit, including after an error. Revalidate dependent confirmation when the password changes as needed.
+
+## UI, feedback, and verification
+
+Follow [component practices](../components/README.md): installed shadcn primitives, stable identifiers, themes, and responsive layouts. General results use Sonner with explicit intent; field errors stay next to their input. Do not duplicate feedback in `submissionMessage`.
+
+Every executable source needs its own adjacent suite. Follow [test conventions](../tests/README.md), audit correspondence separately from coverage, and preserve current thresholds. For new modules, cover schema boundaries, permissions, failures, loading, interaction, and results before declaring completion.
+
+Auth is implemented. Accounts, transactions, categories, budgets, and reports remain pending; do not add fictional operations to fill the structure.
+
+`features/home/ui/home-screen.tsx` presents the welcome screen without fabricated financial metrics. The private layout composes `features/auth/ui/private-shell.tsx`, which verifies identity behind Suspense and shares `components/layout/app-shell.tsx` between “Inicio” and “Mi perfil”. Layouts are mobile first; the sidebar currently contains only “Inicio”. [Profile](./profile/README.md) implements `/profile` for an optional name/photo, separately from credentials/preferences. Avatars use private Storage with RLS and temporary signed URLs.
+
+Shell/Profile tests resolve async Server Component children directly before rendering: jsdom does not reproduce Next.js streaming. Query/action unit tests mock Supabase and do not certify remote Auth or real token invalidation. Report browser, local Auth, and RLS verification separately.
+
+A local production server does not provide Vercel's Analytics and Speed Insights script endpoints. Console checks may report 404s for those two platform resources; record them separately from feature diagnostics and verify metrics on Vercel. Do not suppress console checks or remove metrics to obtain a clean local report.

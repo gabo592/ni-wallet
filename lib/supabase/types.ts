@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          avatar_path: string | null;
           created_at: string;
           default_currency: string;
           display_name: string | null;
@@ -26,6 +27,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          avatar_path?: string | null;
           created_at?: string;
           default_currency?: string;
           display_name?: string | null;
@@ -35,6 +37,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          avatar_path?: string | null;
           created_at?: string;
           default_currency?: string;
           display_name?: string | null;

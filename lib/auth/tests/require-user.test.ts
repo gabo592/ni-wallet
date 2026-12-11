@@ -7,7 +7,7 @@ vi.mock('../session', () => ({ getCurrentUser: vi.fn() }));
 describe('require-user', () => {
   it('rejects operations without an authenticated user', async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
-    await expect(requireUser()).rejects.toThrow('Debes iniciar sesión');
+    await expect(requireUser()).rejects.toThrow('Authentication is required');
   });
 
   it('returns the authenticated user', async () => {
@@ -16,5 +16,10 @@ describe('require-user', () => {
     >;
     vi.mocked(getCurrentUser).mockResolvedValue(user);
     expect(await requireUser()).toBe(user);
+  });
+  it('preserves Auth service failures instead of reporting an unauthenticated user', async () => {
+    const failure = new Error('Auth unavailable');
+    vi.mocked(getCurrentUser).mockRejectedValue(failure);
+    await expect(requireUser()).rejects.toBe(failure);
   });
 });

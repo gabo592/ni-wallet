@@ -1,12 +1,5 @@
-import { ModeToggle } from '@/components/common/mode-toggle';
+import { HomeScreen } from '@/features/home/ui/home-screen';
 
 export default function Home() {
-  return (
-    <>
-      <header id="app-header" data-test-id="app-header">
-        <ModeToggle />
-      </header>
-      <main id="app-main" data-test-id="app-main"></main>
-    </>
-  );
+  return <HomeScreen />;
 }

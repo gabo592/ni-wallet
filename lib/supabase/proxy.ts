@@ -8,6 +8,7 @@ import { getSupabaseConfig } from './config';
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseConfig();
   let response = NextResponse.next({ request });
+  const sessionHeaders = new Headers();
 
   const supabase = createServerClient<Database>(url, publishableKey, {
     cookies: {
@@ -16,11 +17,17 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
+        const previousCookies = response.cookies.getAll();
         response = NextResponse.next({ request });
+        previousCookies.forEach((cookie) => response.cookies.set(cookie));
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
         });
         Object.entries(headers).forEach(([key, value]) =>
+          sessionHeaders.set(key, value),
+        );
+        // The SDK supplies cache headers only on its first cookie write.
+        sessionHeaders.forEach((value, key) =>
           response.headers.set(key, value),
         );
       },
@@ -41,10 +48,7 @@ export async function updateSession(request: NextRequest) {
     url.search = '';
     const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-    for (const header of ['cache-control', 'expires', 'pragma']) {
-      const value = response.headers.get(header);
-      if (value !== null) redirect.headers.set(header, value);
-    }
+    sessionHeaders.forEach((value, key) => redirect.headers.set(key, value));
     return redirect;
   }
 

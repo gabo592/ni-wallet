@@ -3,7 +3,11 @@
 import { flattenError } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { loginFormSchema, registerFormSchema } from '../models/schemas';
-import type { LoginResult, RegisterResult } from '../models/types';
+import type {
+  LoginResult,
+  LogoutResult,
+  RegisterResult,
+} from '../models/types';
 
 export async function login(input: unknown): Promise<LoginResult> {
   const parsed = loginFormSchema.safeParse(input);
@@ -147,6 +151,26 @@ export async function register(input: unknown): Promise<RegisterResult> {
       status: 'error',
       message:
         'No se pudo conectar con el servicio de registro. Inténtalo de nuevo.',
+    };
+  }
+}
+export async function logout(): Promise<LogoutResult> {
+  try {
+    const supabase = await createClient();
+
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+    if (error)
+      return {
+        status: 'error',
+        message: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+      };
+
+    return { status: 'success' };
+  } catch {
+    return {
+      status: 'error',
+      message: 'No se pudo conectar. Inténtalo de nuevo.',
     };
   }
 }
