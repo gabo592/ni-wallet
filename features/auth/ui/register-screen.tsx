@@ -13,7 +13,7 @@ export function RegisterScreen() {
     <div
       id="register-screen"
       data-test-id="register-screen"
-      className="flex min-h-svh flex-col bg-muted/30"
+      className="flex min-h-(--app-height) flex-col bg-muted/30"
     >
       <header
         id="register-header"

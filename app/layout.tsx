@@ -74,7 +74,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: site.themeColor,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: site.themeColor },
+    { media: '(prefers-color-scheme: dark)', color: site.darkThemeColor },
+  ],
+  colorScheme: 'light dark',
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

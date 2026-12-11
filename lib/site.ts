@@ -17,7 +17,8 @@ export const site = {
   title: 'Ni Wallet | Gestión de finanzas personales',
   description:
     'Organiza tus finanzas personales con Ni Wallet: lleva el control de tus ingresos y gastos, planifica tu presupuesto y avanza hacia tus metas de ahorro.',
-  themeColor: '#32ad57',
+  themeColor: '#ffffff',
+  darkThemeColor: '#171717',
   url,
   indexable:
     Boolean(url) &&
