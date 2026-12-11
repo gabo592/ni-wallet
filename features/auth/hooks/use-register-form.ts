@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent } from 'react';
+import { useGuardedSubmit } from '@/hooks/use-guarded-submit';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
@@ -130,7 +131,12 @@ export function useRegisterForm() {
     }
   }
 
+  const onFormSubmit = useGuardedSubmit((event) =>
+    form.handleSubmit(onSubmit, onInvalidSubmit)(event),
+  );
+
   return {
+    onFormSubmit,
     form,
     onEmailChange,
     onEmailBlur,

@@ -12,6 +12,67 @@ beforeEach(() => {
 });
 
 describe('proxy', () => {
+  it.each([true, false])(
+    'preserves earlier cookies and cache headers across multiple writes (authenticated: %s)',
+    async (authenticated) => {
+      vi.mocked(createServerClient).mockImplementation(
+        (_url, _key, options) =>
+          ({
+            auth: {
+              getClaims: async () => {
+                const adapter = options!.cookies as CookieMethodsServer;
+                await adapter.setAll!(
+                  [
+                    {
+                      name: 'first',
+                      value: 'refreshed',
+                      options: { httpOnly: true, path: '/' },
+                    },
+                  ],
+                  {
+                    'Cache-Control': 'private, no-store',
+                    Expires: '0',
+                    Pragma: 'no-cache',
+                  },
+                );
+                await adapter.setAll!(
+                  [
+                    {
+                      name: 'second',
+                      value: '',
+                      options: { path: '/', maxAge: 0 },
+                    },
+                  ],
+                  {},
+                );
+                return {
+                  data: authenticated
+                    ? { claims: { sub: 'verified-user' } }
+                    : null,
+                  error: null,
+                };
+              },
+            },
+          }) as unknown as ReturnType<typeof createServerClient>,
+      );
+      const request = new NextRequest('https://wallet.example/profile');
+      const response = await updateSession(request);
+      expect(response.cookies.get('first')).toMatchObject({
+        value: 'refreshed',
+        httpOnly: true,
+      });
+      expect(response.cookies.get('second')).toMatchObject({
+        value: '',
+        maxAge: 0,
+      });
+      expect(request.cookies.get('first')?.value).toBe('refreshed');
+      expect(request.cookies.get('second')?.value).toBe('');
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(response.headers.get('expires')).toBe('0');
+      expect(response.headers.get('pragma')).toBe('no-cache');
+      expect(response.status).toBe(authenticated ? 200 : 307);
+    },
+  );
   it.each(['/auth', '/auth/login', '/auth/callback'])(
     'allows unauthenticated auth requests: %s',
     async (pathname) => {

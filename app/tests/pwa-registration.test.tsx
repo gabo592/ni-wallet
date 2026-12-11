@@ -1,53 +1,14 @@
-import { render, waitFor } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { usePwaRegistration } from '@/hooks/use-pwa-registration';
 import { PwaRegistration } from '../pwa-registration';
-
+vi.mock('@/hooks/use-pwa-registration', () => ({
+  usePwaRegistration: vi.fn(),
+}));
 describe('PwaRegistration', () => {
-  it('registers the service worker in production', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const register = vi.fn().mockResolvedValue({});
-    Object.defineProperty(navigator, 'serviceWorker', {
-      configurable: true,
-      value: { register },
-    });
+  it('binds its lifecycle hook without rendering UI', () => {
     const { container } = render(<PwaRegistration />);
-    await waitFor(() =>
-      expect(register).toHaveBeenCalledWith('/sw.js', {
-        scope: '/',
-        updateViaCache: 'none',
-      }),
-    );
+    expect(usePwaRegistration).toHaveBeenCalledOnce();
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it('reports registration errors without breaking the interface', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const error = new Error('unavailable');
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    Object.defineProperty(navigator, 'serviceWorker', {
-      configurable: true,
-      value: { register: vi.fn().mockRejectedValue(error) },
-    });
-    render(<PwaRegistration />);
-    await waitFor(() =>
-      expect(log).toHaveBeenCalledWith('No se pudo registrar la PWA:', error),
-    );
-  });
-
-  it('does not register the service worker in development', () => {
-    vi.stubEnv('NODE_ENV', 'development');
-    const register = vi.fn();
-    Object.defineProperty(navigator, 'serviceWorker', {
-      configurable: true,
-      value: { register },
-    });
-    render(<PwaRegistration />);
-    expect(register).not.toHaveBeenCalled();
-  });
-
-  it('handles browsers without service worker support', () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    Reflect.deleteProperty(navigator, 'serviceWorker');
-    expect(() => render(<PwaRegistration />)).not.toThrow();
   });
 });

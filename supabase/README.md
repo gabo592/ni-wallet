@@ -23,9 +23,27 @@ Unit tests mock Auth responses for confirmation, active sessions, provider error
 - RLS permits authenticated users to select/update only their own row. Column grants permit updates only to name and preferences. Clients cannot insert/delete profiles, change identity/dates, or invoke trigger functions. Account deletion belongs to the Auth lifecycle.
 - The signup trigger is `SECURITY DEFINER` with an empty `search_path` and qualified table names. It runs with the migration owner's privileges; unexpected database errors roll back signup rather than leave a missing profile.
 
+`features/profile` implements `/profile`. Its action verifies identity with `getUser()`, validates the name and optional image again, and changes only `display_name` and `avatar_path` on the verified user's row. Empty names are stored as `NULL`. Email, credentials, identity, timestamps and preferences cannot be changed through this action. The private layout is revalidated after saving.
+
+## Private avatars
+
+`20261210010000_profile_avatars.sql` adds nullable `profiles.avatar_path` and the private `avatars` bucket configuration. Existing users and future signups receive no image by default. Stored references are relative object paths `<user_id>/<uuid>.webp`; external URLs, signed URLs and another user's paths are rejected by a CHECK constraint. Auth metadata images are not copied or used as defaults.
+
+The bucket is private, limited to 2 MB per object and JPEG/PNG/WebP MIME types. Operation policies allow authenticated clients to select/insert/update/delete within their own user-id folder. `20261210011000_avatar_owner_guard.sql` adds a restrictive guard so an unrelated broad permissive policy cannot expose avatars across users or to anonymous clients. The app uses the public key with the user's session, never a privileged key for uploads or profile writes.
+
+Images enter through an awaited Server Action with a 3 MB request-body limit, leaving room for multipart overhead around the 2 MB file limit. Sharp decodes the image, rejects unsupported/corrupt data or inputs exceeding 16 million pixels, strips metadata and outputs a square WebP of at most 512×512. Storage filenames are generated on the server. Signed URLs are generated with the user's session for one hour, are not stored in the DB and are renewed on server reads/reload. A signed URL remains a bearer link until expiry; deleting the underlying object invalidates it. Do not log these URLs.
+
+The action uploads a new unique object before a conditional DB update. It compares the previous avatar path to detect concurrent changes, deletes the new object if the write fails and only deletes the old object after the new reference is saved. Storage and Postgres are separate systems: compensation is awaited, and a failed post-save cleanup/signing produces a warning without deleting the saved image. A failed cleanup can leave an unreferenced object in the owning folder; it must be removed through the Storage API, never by deleting Storage table metadata directly. A future account-deletion workflow must remove owned Storage objects before deleting the Auth identity.
+
+Both avatar migrations were applied to the linked project after local verification; generated types were then regenerated from that remote schema. No remote test accounts/files were created. Local pgTAP runs now cover 57 assertions across profiles and Storage, including a deliberately broad temporary policy that the restrictive guard must defeat. Real local API/browser checks cover upload, signed/public access, cross-user and anonymous isolation, normalization, replacement, removal and invalid-image preservation.
+
+References: [Storage access control](https://supabase.com/docs/guides/storage/security/access-control), [private asset URLs](https://supabase.com/docs/guides/storage/serving/downloads), [createSignedUrl](https://supabase.com/docs/reference/javascript/storage-from-createsignedurl).
+
 ## Remote migrations
 
 The installed Supabase CLI v3 targets the local stack by default. The package scripts use `--remote` explicitly to target the linked project. `config.toml` configures the local stack; its `project_id` does not select the hosted database. The project link is stored under the ignored `.temp/` directory and must be established on each checkout/machine.
+
+Replace the `<PROJECT_ID>` placeholders in `db:link` and `db:types` with the intended project before using them. `db:sync` executes remote push and then generates types; it changes the remote database and is not a dry-run.
 
 ```sh
 pnpm db:login
@@ -59,4 +77,14 @@ Every table containing user data requires RLS and explicit policies for allowed 
 
 Transfers and other writes that must complete together are implemented as Postgres transactions, exposed through RPC when appropriate. Define currency and precision explicitly; avoid floating-point monetary calculations without a precision strategy.
 
-Generate `types/database.ts` from the real schema using Supabase CLI and apply `Database` to the clients in `lib/supabase`. Do not invent tables or types to fill out the structure. SQL functions with elevated privileges require a review of permissions and `search_path`.
+Generate `lib/supabase/types.ts` from the real schema using `pnpm db:types` and apply `Database` to browser, server and proxy clients. Check the project placeholder in that script first. Do not invent tables or types to fill out the structure. SQL functions with elevated privileges require a review of permissions and `search_path`.
+
+## Configuration and test boundaries
+
+The app URL and publishable key must belong to the same intended project as the dashboard, linked migrations and generated schema. An app pointing to a different project can report email confirmation while the expected dashboard remains empty. Restart development after environment changes; Next.js public variables in an existing production build require recompilation, not just runtime overrides. Do not print keys or whole Auth responses during diagnostics.
+
+Email delivery depends on the hosted Auth configuration. The default Supabase email service restricts recipients; inspect SMTP/provider settings and actual Auth errors rather than treating an informational signup result as proof of delivery. See the [official SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp). The confirmation callback is still pending.
+
+Do not create remote users as part of routine unit/E2E checks. Real integration fixtures must explicitly target local Supabase and use a local build, synthetic accounts and cleanup; then stop temporary services while preserving data and restore the normal build environment. The local signup/login checks verified session persistence and the trigger's display name. Keep these results separate from remote verification.
+
+For new modules, follow [feature architecture](../features/README.md), [auth behavior](../features/auth/README.md), and [testing conventions](../tests/README.md). Every private operation must verify identity/resource permissions independently of the proxy; every user-data table needs operation-specific RLS tests. Public signup/login actions intentionally accept unauthenticated visitors.

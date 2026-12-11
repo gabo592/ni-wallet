@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createClient } from '@/lib/supabase/server';
-import { login, register } from '../actions';
+import { login, register, logout } from '../actions';
 
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
+const signOut = vi.fn();
 const signUp = vi.fn();
 const signInWithPassword = vi.fn();
 const input = {
@@ -16,7 +17,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://test.supabase.co');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
   vi.mocked(createClient).mockResolvedValue({
-    auth: { signUp, signInWithPassword },
+    auth: { signUp, signInWithPassword, signOut },
   } as unknown as Awaited<ReturnType<typeof createClient>>);
 });
 
@@ -164,5 +165,20 @@ describe('register', () => {
       message:
         'No se pudo conectar con el servicio de registro. Inténtalo de nuevo.',
     });
+  });
+});
+describe('logout', () => {
+  it('clears the current session without serializing credentials', async () => {
+    signOut.mockResolvedValue({ error: null });
+    expect(await logout()).toEqual({ status: 'success' });
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+  it('returns a safe provider error', async () => {
+    signOut.mockResolvedValue({ error: {} });
+    expect((await logout()).status).toBe('error');
+  });
+  it('handles transport errors', async () => {
+    signOut.mockRejectedValue(new Error('secret'));
+    expect((await logout()).status).toBe('error');
   });
 });

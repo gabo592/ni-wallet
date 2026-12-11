@@ -8,8 +8,8 @@ const eslintConfig = defineConfig([
   {
     files: [
       "lib/**/*.{ts,tsx}",
-      "components/ui/**/*.{ts,tsx}",
-      "components/common/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "hooks/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [
@@ -19,7 +19,7 @@ const eslintConfig = defineConfig([
             {
               group: ["@/app", "@/app/**", "@/features", "@/features/**"],
               message:
-                "La infraestructura y UI compartida no deben depender de rutas ni módulos de negocio.",
+                "Infrastructure and shared UI must not depend on routes or business features.",
             },
           ],
         },
@@ -36,7 +36,7 @@ const eslintConfig = defineConfig([
             {
               group: ["@/app", "@/app/**"],
               message:
-                "Los módulos de negocio no deben depender de la capa de rutas.",
+                "Business features must not depend on the routing layer.",
             },
           ],
         },

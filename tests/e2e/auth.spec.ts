@@ -12,15 +12,19 @@ test.describe('Route access', () => {
     await expect(page).toHaveURL('/auth/login');
   });
 
-  test('redirects the app entry to the public login', async ({ page }) => {
-    await page.goto('/');
-    await expect(page).toHaveURL('/auth/login');
-    await expect(page.locator('[data-test-id="login-screen"]')).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      /noindex/,
-    );
-  });
+  for (const privateRoute of ['/', '/profile']) {
+    test(`redirects unauthenticated visitors from ${privateRoute} to login`, async ({
+      page,
+    }) => {
+      await page.goto(privateRoute);
+      await expect(page).toHaveURL('/auth/login');
+      await expect(page.locator('[data-test-id="login-screen"]')).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        /noindex/,
+      );
+    });
+  }
 
   test('keeps auth public and infrastructure outside the login redirect', async ({
     request,
@@ -73,6 +77,7 @@ test.describe('Registration', () => {
     await page.goto('/auth/login');
     await page.locator('[data-test-id="login-register-button"]').click();
     await expect(page).toHaveURL('/auth/register');
+    await expect(page).toHaveTitle('Crear cuenta | Ni Wallet');
     await page.locator('[data-test-id="register-name"]').fill('Ana');
     await page
       .locator('[data-test-id="register-email"]')

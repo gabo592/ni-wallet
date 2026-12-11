@@ -27,8 +27,7 @@ export function RegisterForm() {
     onEmailChange,
     onEmailBlur,
     onPasswordChange,
-    onInvalidSubmit,
-    onSubmit,
+    onFormSubmit,
     pending,
     showPassword,
     showConfirmPassword,
@@ -41,7 +40,7 @@ export function RegisterForm() {
       id="register-form"
       data-test-id="register-form"
       noValidate
-      onSubmit={form.handleSubmit(onSubmit, onInvalidSubmit)}
+      onSubmit={onFormSubmit}
     >
       <p
         id="register-required-hint"
@@ -294,17 +293,23 @@ export function RegisterForm() {
           )}
         />
       </FieldGroup>
-      <Button
-        id="register-submit"
-        data-test-id="register-submit"
-        type="submit"
-        className="mt-6 h-12 w-full gap-2"
-        disabled={pending}
+      <Field
+        id="register-actions"
+        data-test-id="register-actions"
+        orientation="horizontal"
       >
-        {pending && <Loader2 aria-hidden="true" className="animate-spin" />}
-        {pending ? 'Creando cuenta…' : 'Crear una cuenta'}
-        {!pending && <ArrowRight aria-hidden="true" />}
-      </Button>
+        <Button
+          id="register-submit"
+          data-test-id="register-submit"
+          type="submit"
+          className="mt-6 h-12 w-full gap-2"
+          disabled={pending}
+        >
+          {pending && <Loader2 aria-hidden="true" className="animate-spin" />}
+          {pending ? 'Creando cuenta…' : 'Crear una cuenta'}
+          {!pending && <ArrowRight aria-hidden="true" />}
+        </Button>
+      </Field>
       <Separator
         id="register-separator"
         data-test-id="register-separator"
