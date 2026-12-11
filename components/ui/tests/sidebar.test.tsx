@@ -127,6 +127,45 @@ describe('Sidebar', () => {
     expect(dialog).toHaveAttribute('data-test-id', 'mobile-sidebar');
     expect(dialog).toHaveClass('mobile-sidebar-class');
   });
+  it('sets explicit state and ignores unrelated keyboard events', () => {
+    function Controls() {
+      const { open, setOpen } = S.useSidebar();
+      return (
+        <>
+          <output>{String(open)}</output>
+          <button onClick={() => setOpen(false)}>Cerrar</button>
+        </>
+      );
+    }
+    render(
+      <S.SidebarProvider>
+        <Controls />
+      </S.SidebarProvider>,
+    );
+    fireEvent.keyDown(window, { key: 'b' });
+    fireEvent.keyDown(window, { key: 'x', ctrlKey: true });
+    expect(screen.getByRole('status')).toHaveTextContent('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.getByRole('status')).toHaveTextContent('false');
+    expect(document.cookie).toContain('sidebar_state=false');
+    fireEvent.keyDown(window, { key: 'b', metaKey: true });
+    expect(screen.getByRole('status')).toHaveTextContent('true');
+  });
+  it('shows tooltip content supplied as props when collapsed', async () => {
+    render(
+      <TooltipProvider>
+        <S.SidebarProvider defaultOpen={false}>
+          <S.Sidebar collapsible="icon">
+            <S.SidebarMenuButton tooltip={{ children: 'Abrir inicio' }}>
+              Inicio
+            </S.SidebarMenuButton>
+          </S.Sidebar>
+        </S.SidebarProvider>
+      </TooltipProvider>,
+    );
+    await userEvent.hover(screen.getByRole('button', { name: 'Inicio' }));
+    expect(await screen.findByText('Abrir inicio')).toBeVisible();
+  });
   it('requires a provider', () => {
     const silent = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<S.SidebarTrigger />)).toThrow(

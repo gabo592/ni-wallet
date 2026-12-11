@@ -14,7 +14,7 @@ export function LoginScreen() {
     <div
       id="login-screen"
       data-test-id="login-screen"
-      className="flex min-h-svh flex-col bg-muted/30"
+      className="flex min-h-(--app-height) flex-col bg-muted/30"
     >
       <header
         id="login-header"

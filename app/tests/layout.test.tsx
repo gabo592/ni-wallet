@@ -20,7 +20,8 @@ describe('RootLayout', () => {
           name: 'Ni Wallet',
           title: 'Ni Wallet | Finanzas',
           description: 'Finanzas personales',
-          themeColor: '#32ad57',
+          themeColor: '#ffffff',
+          darkThemeColor: '#171717',
           url,
           indexable: Boolean(url),
         },
@@ -60,7 +61,12 @@ describe('RootLayout', () => {
         expect(metadata.twitter).not.toHaveProperty('images');
       }
       expect(viewport).toMatchObject({
-        themeColor: '#32ad57',
+        themeColor: [
+          { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+          { media: '(prefers-color-scheme: dark)', color: '#171717' },
+        ],
+        viewportFit: 'cover',
+        interactiveWidget: 'resizes-content',
         initialScale: 1,
       });
       const html = renderToStaticMarkup(

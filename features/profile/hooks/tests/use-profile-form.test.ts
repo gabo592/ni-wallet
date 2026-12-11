@@ -45,6 +45,14 @@ describe('useProfileForm', () => {
       { id: 'profile-feedback', testId: 'profile-feedback' },
     );
   });
+  it('keeps a safe avatar fallback when the watched name field is unregistered', () => {
+    const { result } = renderHook(() =>
+      useProfileForm({ displayName: 'Ana', emailInitial: 'E' }),
+    );
+    act(() => result.current.form.unregister('displayName'));
+    expect(result.current.avatarInitial).toBe('E');
+    expect(mocks.action).not.toHaveBeenCalled();
+  });
   it('discards unsaved changes', () => {
     const { result } = renderHook(() =>
       useProfileForm({ displayName: 'Gabriel' }),

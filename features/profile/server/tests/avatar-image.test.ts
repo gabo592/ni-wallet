@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import sharp from 'sharp';
+import { describe, expect, it, vi } from 'vitest';
+import sharp, { type Metadata } from 'sharp';
 import { File as NodeFile } from 'node:buffer';
 import { prepareAvatar } from '../avatar-image';
 describe('prepareAvatar', () => {
@@ -23,6 +23,23 @@ describe('prepareAvatar', () => {
       expect(metadata.exif).toBeUndefined();
     },
   );
+  it('rejects decoded metadata without a recognized format before encoding', async () => {
+    const bytes = await sharp({
+      create: { width: 2, height: 2, channels: 3, background: '#fff' },
+    })
+      .png()
+      .toBuffer();
+    const metadata = vi
+      .spyOn(sharp.prototype, 'metadata')
+      .mockResolvedValueOnce({} as Metadata);
+    const file = new NodeFile([new Uint8Array(bytes)], 'input.png', {
+      type: 'image/png',
+    }) as unknown as File;
+    await expect(prepareAvatar(file)).rejects.toThrow(
+      'Unsupported avatar format',
+    );
+    expect(metadata).toHaveBeenCalledOnce();
+  });
   it('rejects corrupt bytes even when named as an image', async () => {
     const file = new NodeFile(['not an image'], 'fake.png', {
       type: 'image/png',

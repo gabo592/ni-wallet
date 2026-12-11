@@ -124,6 +124,19 @@ describe('updateProfile', () => {
     });
     expect(mocks.update).toHaveBeenCalledWith({ display_name: null });
   });
+  it.each([undefined, ''])(
+    'uses a safe initial when the verified identity has no email: %s',
+    async (email) => {
+      mocks.user.mockResolvedValue({ id: 'verified-id', email });
+      const result = await updateProfile({ displayName: 'Ana' });
+      expect(result).toMatchObject({
+        status: 'success',
+        profile: { emailInitial: '?' },
+      });
+      expect(mocks.eq).toHaveBeenCalledWith('id', 'verified-id');
+      expect(JSON.stringify(result)).not.toContain('access_token');
+    },
+  );
   it('rejects invalid input before calling the backend', async () => {
     const result = await updateProfile({ displayName: 'x'.repeat(81) });
     expect(result).toMatchObject({

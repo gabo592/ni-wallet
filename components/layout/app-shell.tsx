@@ -28,7 +28,7 @@ export function AppShell({ children, userMenu }: AppShellProps) {
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider className="min-h-(--app-height)">
         <AppSidebar />
         <SidebarInset className="min-w-0">
           <header

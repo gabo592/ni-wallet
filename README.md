@@ -47,6 +47,8 @@ The private entry contains a welcome screen, navigation, and a user menu; there 
 
 `app/manifest.ts` generates `/manifest.webmanifest`, automatically linked by Next.js. It includes 192/512 px icons and a maskable variant derived from the logo with safe padding. `public/docs/manifest.json` retains a compatible manifest copy; update both when changing identity. Browserconfig references the corrected asset paths.
 
+System bars follow the resolved light/dark theme, including manual preferences, through `hooks/use-theme-color.ts`. The manifest uses a white launch fallback. Safe-area padding protects content and mobile sheets from cutouts and gesture navigation; supported browsers resize content for the keyboard. Installed launch screens and system bars remain browser/OS controlled and require verification on real devices.
+
 The service worker registers only in production. `app/pwa-registration.tsx` binds `hooks/use-pwa-registration.ts`, which owns the registration lifecycle and developer diagnostics. It caches only `/offline.html` to explain offline navigation. It does not enable offline financial management or store private pages, API responses, or transactions.
 
 To check installation:
