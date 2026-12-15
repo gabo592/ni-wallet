@@ -49,6 +49,21 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Supabase is the backend for Auth, profiles and private avatar Storage; financial modules are not implemented yet. Hosting is on Vercel; the current domain is `ni-wallet.vercel.app`.
 - Package manager: pnpm, using the version declared in `package.json`. Preserve `pnpm-lock.yaml` and existing user changes.
 
+## Project skill selection
+
+Select the smallest set of skills under `.agents/skills/` that fits the task. Start with the primary responsibility below and add another skill only for a distinct part of the work. Follow explicit user requests, project conventions and version-matched local documentation when generic guidance conflicts.
+
+- Use `next-best-practices` for App Router, rendering boundaries, routing and metadata. Read the installed Next.js guides first.
+- Use [ni-wallet-financial-rules](.agents/skills/ni-wallet-financial-rules/SKILL.md) for monetary behavior, balance changes, transfers, budgets and financial reporting. Pair it with the Postgres skill for persistence.
+- Use `supabase-postgres-best-practices` for schema changes, SQL, RLS, indexes and transactional RPCs.
+- Use `shadcn` for component selection, installation and composition with Base UI.
+- Use `impeccable` as the default for product UX and visual hierarchy. Prefer Operate for task flows and Read for information-heavy views.
+- Consult `ui-ux-pro-max` for chart selection and financial data visualization. Use `emil-design-eng` for focused interaction and motion work.
+- Use `vercel-react-best-practices` for React performance and `vercel-composition-patterns` for reusable component APIs and complex prop combinations.
+- Use `web-design-guidelines` for focused interface compliance reviews and `playwright-cli` for exploratory browser checks. Keep repeatable E2E tests in the existing Playwright suite.
+
+Skip `design-taste-frontend` and `frontend-design` unless explicitly requested. Reconsider them if public marketing pages or a new brand identity enter scope.
+
 ## Architecture and dependencies
 
 Feature-based architecture with lightweight internal layers. Keep directories at the project root; do not migrate to `src/` without a concrete reason.
