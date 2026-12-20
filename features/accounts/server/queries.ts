@@ -1,9 +1,8 @@
 import 'server-only';
-import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
-import { currency } from '../models/schemas';
+import { accountBalancesSchema, currency } from '../models/schemas';
 import type { AccountData } from '../models/types';
 
 export async function getAccounts(): Promise<AccountData> {
@@ -33,11 +32,10 @@ export async function getAccounts(): Promise<AccountData> {
       throw new Error('Could not load all accounts.');
     accounts.push(...next.data);
   }
+  const balances = accountBalancesSchema.safeParse(accounts);
+  if (!balances.success) throw new Error('Invalid account balance data.');
   return {
     defaultCurrency: currency.parse(profile.data.default_currency),
-    accounts: accounts.map((row) => ({
-      ...row,
-      balance_cents: z.string().parse(row.balance_cents),
-    })),
+    accounts: balances.data,
   };
 }
