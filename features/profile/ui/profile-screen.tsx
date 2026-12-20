@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { BackButton } from '@/components/common/back-button';
 import {
   Card,
   CardHeader,
@@ -52,6 +53,9 @@ export function ProfileScreen() {
       className="mx-auto w-full min-w-0 max-w-6xl space-y-8 pb-6 lg:space-y-10 lg:pt-4"
     >
       <div>
+        <div className="mb-4 -ml-2">
+          <BackButton id="profile-back-button" />
+        </div>
         <p className="mb-3 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
           Perfil personal
         </p>

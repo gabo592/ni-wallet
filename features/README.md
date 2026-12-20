@@ -63,8 +63,14 @@ Every executable source needs its own adjacent suite. Follow [test conventions](
 
 Auth is implemented. Accounts, transactions, categories, budgets, and reports remain pending; do not add fictional operations to fill the structure.
 
-`features/home/ui/home-screen.tsx` presents the welcome screen without fabricated financial metrics. The private layout composes `features/auth/ui/private-shell.tsx`, which verifies identity behind Suspense and shares `components/layout/app-shell.tsx` between “Inicio” and “Mi perfil”. Layouts are mobile first; the sidebar currently contains only “Inicio”. [Profile](./profile/README.md) implements `/profile` for an optional name/photo, separately from credentials/preferences. Avatars use private Storage with RLS and temporary signed URLs.
+`features/home/ui/home-screen.tsx` presents the welcome screen without fabricated financial metrics. The private layout composes `features/auth/ui/private-shell.tsx`, which verifies identity behind Suspense and shares `components/layout/app-shell.tsx` across “Inicio”, “Cuentas” and “Mi perfil”. Layouts are mobile first; the sidebar contains “Inicio” and “Cuentas”. [Profile](./profile/README.md) implements `/profile` for an optional name/photo, separately from credentials/preferences. Avatars use private Storage with RLS and temporary signed URLs.
 
 Shell/Profile tests resolve async Server Component children directly before rendering: jsdom does not reproduce Next.js streaming. Query/action unit tests mock Supabase and do not certify remote Auth or real token invalidation. Report browser, local Auth, and RLS verification separately.
 
 A local production server does not provide Vercel's Analytics and Speed Insights script endpoints. Console checks may report 404s for those two platform resources; record them separately from feature diagnostics and verify metrics on Vercel. Do not suppress console checks or remove metrics to obtain a clean local report.
+
+## Financial accounts
+
+The private `/accounts` route streams the account list with the profile currency as the default for new accounts. A sheet handles creation, editing, archiving and restoration. Hiding amounts masks the current view only. Archived accounts remain visible in their own section and do not contribute to active totals. The opening balance is the current balance until transactions are implemented. It is never income.
+
+The server checks identity on each read and write. Data is fetched in stable pages so the API row limit cannot silently truncate totals. The client generates one UUID per new account draft and reuses it for retries. See [database rules](../supabase/README.md#financial-accounts).

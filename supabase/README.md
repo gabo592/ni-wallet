@@ -88,3 +88,11 @@ Email delivery depends on the hosted Auth configuration. The default Supabase em
 Do not create remote users as part of routine unit/E2E checks. Real integration fixtures must explicitly target local Supabase and use a local build, synthetic accounts and cleanup; then stop temporary services while preserving data and restore the normal build environment. The local signup/login checks verified session persistence and the trigger's display name. Keep these results separate from remote verification.
 
 For new modules, follow [feature architecture](../features/README.md), [auth behavior](../features/auth/README.md), and [testing conventions](../tests/README.md). Every private operation must verify identity/resource permissions independently of the proxy; every user-data table needs operation-specific RLS tests. Public signup/login actions intentionally accept unauthenticated visitors.
+
+## Financial accounts
+
+Migration `20261216000000_create_accounts.sql` creates `public.accounts` and enums for account type, currency, color and icon. Authenticated clients can read their own rows. The owner defaults to `auth.uid()`. Column grants allow editing only name, type, icon, color and archive status. Clients cannot delete rows or change ownership, currency or opening balance. Each mutation is a single statement. The primary key prevents repeated inserts for one draft.
+
+Opening balances range from 0 to 999,999,999,999.99 NIO or USD. Inputs accept a point or comma and at most two decimal places without grouping. Excess precision is rejected. Each balance fits in a safe JavaScript integer in cents and is stored as Postgres bigint. Active totals use BigInt independently per currency. For example, archiving a C$ 10 account leaves a US$ 5 total unchanged and reduces the active NIO total by exactly C$ 10.
+
+Run `pnpm db:migrate:local` and `pnpm exec supabase test db` with the local stack running. The account types were generated from the migrated local schema. Apply the migration separately to each deployment target.

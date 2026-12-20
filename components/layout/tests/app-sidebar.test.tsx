@@ -39,7 +39,7 @@ describe('AppSidebar', () => {
       'aria-current',
       'page',
     );
-    expect(screen.getAllByRole('link')).toHaveLength(3);
+    expect(screen.getAllByRole('link')).toHaveLength(4);
     expect(screen.getByRole('link', { name: 'Ejemplo' })).toHaveAttribute(
       'href',
       '/example',
