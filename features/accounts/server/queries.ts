@@ -2,7 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
-import { currency } from '../models/schemas';
+import { accountBalancesSchema, currency } from '../models/schemas';
 import type { AccountData } from '../models/types';
 
 export async function getAccounts(): Promise<AccountData> {
@@ -11,8 +11,8 @@ export async function getAccounts(): Promise<AccountData> {
   const db = await createClient();
   const page = (start: number) =>
     db
-      .from('accounts')
-      .select('id,name,kind,color,icon,opening_cents,currency,archived', {
+      .from('account_balances')
+      .select('id,name,kind,color,icon,balance_cents,currency,archived', {
         count: 'exact',
       })
       .eq('user_id', user.id)
@@ -32,8 +32,10 @@ export async function getAccounts(): Promise<AccountData> {
       throw new Error('Could not load all accounts.');
     accounts.push(...next.data);
   }
+  const balances = accountBalancesSchema.safeParse(accounts);
+  if (!balances.success) throw new Error('Invalid account balance data.');
   return {
     defaultCurrency: currency.parse(profile.data.default_currency),
-    accounts,
+    accounts: balances.data,
   };
 }

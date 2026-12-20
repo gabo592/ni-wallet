@@ -75,7 +75,7 @@ Add `seed.sql` only when development data is needed. Do not include real persona
 
 Every table containing user data requires RLS and explicit policies for allowed operations. Test isolation between two users, including Storage. Do not use a privileged key for routine user operations.
 
-Transfers and other writes that must complete together are implemented as Postgres transactions, exposed through RPC when appropriate. Define currency and precision explicitly; avoid floating-point monetary calculations without a precision strategy.
+Use Postgres transactions for writes that must complete together. Transfers are still pending. Define currency and precision explicitly; avoid floating-point monetary calculations without a precision strategy.
 
 Generate `lib/supabase/types.ts` from the real schema using `pnpm db:types` and apply `Database` to browser, server and proxy clients. Check the project placeholder in that script first. Do not invent tables or types to fill out the structure. SQL functions with elevated privileges require a review of permissions and `search_path`.
 
@@ -96,3 +96,13 @@ Migration `20261216000000_create_accounts.sql` creates `public.accounts` and enu
 Opening balances range from 0 to 999,999,999,999.99 NIO or USD. Inputs accept a point or comma and at most two decimal places without grouping. Excess precision is rejected. Each balance fits in a safe JavaScript integer in cents and is stored as Postgres bigint. Active totals use BigInt independently per currency. For example, archiving a C$ 10 account leaves a US$ 5 total unchanged and reduces the active NIO total by exactly C$ 10.
 
 Run `pnpm db:migrate:local` and `pnpm exec supabase test db` with the local stack running. The account types were generated from the migrated local schema. Apply the migration separately to each deployment target.
+
+## Categories
+
+Migration `20261220000000_create_categories.sql` seeds five expense and three income categories per existing profile. A restricted trigger on profile creation seeds new users in the signup transaction. Each row belongs to one user. RLS and column grants restrict reads and writes to the owner, prevent deletion and keep type and ownership immutable. Names are trimmed by the app, limited to 60 characters, and unique per owner and type ignoring case, including archived rows. Run the migration before deploying the route. Generated types reflect the local public schema.
+
+## Transactions and public rates
+
+Apply `20261221000000_create_transactions.sql` after the categories migration. The transaction table has owner-only reads for active entries and no client write grants. The restricted `save_transaction` RPC checks the verified owner, locks accounts in UUID order, verifies category and currency, checks the revision, and rejects any negative daily closing for either affected account. The invoker view `account_balances` returns exact text balances. `transaction_page` returns a single snapshot of options, the selected page and per-currency totals. The profile timezone determines today.
+
+The shared public `exchange_rates` table stores BCN observations by date. Authenticated users may read it. Set the optional server-only `BCN_CACHE_WRITE_KEY` to the matching Supabase project secret key only in the deployment secret store to enable server ingestion of verified public quotes. Never use a public prefix. The isolated writer sends only dates and rates, ignores conflicts and never handles private records. With no writer configured, the application still reads existing observations and caches public lookups through Next.js. Saved movements never depend on later lookups or cache availability.

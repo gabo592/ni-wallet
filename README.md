@@ -27,7 +27,7 @@ Follow **UI → custom hook → models / server / utils**. Each `page.tsx` remai
 
 Login and registration use Server Actions, React Hook Form, Zod, and Sonner with `richColors`. `isSubmitting` covers the action awaited by the hook; general feedback uses toasts with explicit intent. Registration sends `display_name` so the database trigger creates `public.profiles`; it does not perform a second insert. An active session navigates to `/`; otherwise the user receives email-confirmation information.
 
-Real database types live in `lib/supabase/types.ts`. Profiles, triggers, and RLS are versioned and have local pgTAP coverage. Real local signup/login and session persistence were also verified. Private routes share a responsive shadcn sidebar with “Inicio”, “Cuentas” and a user menu linking to `/profile`, theme preferences, and current-session logout. “Mi perfil” supports an optional name and optional photo upload, replacement, and removal. The private `avatars` bucket isolates user folders; the database stores a nullable object path and the server generates temporary signed URLs. JPG/PNG/WebP inputs are limited to 2 MB and normalized before uploading. Saving updates the user menu. Email-confirmation callbacks, password recovery, the financial dashboard, and transactions remain pending. Avatar migrations were applied to the linked project and types regenerated from its schema; synthetic account/file tests ran only locally.
+Real database types live in `lib/supabase/types.ts`. Profiles, triggers, and RLS are versioned and have local pgTAP coverage. Real local signup/login and session persistence were also verified. Private routes share a responsive shadcn sidebar with “Inicio”, “Cuentas”, “Movimientos”, “Categorías” and a user menu linking to `/profile`, theme preferences, and current-session logout. “Mi perfil” supports an optional name and optional photo upload, replacement, and removal. The private `avatars` bucket isolates user folders; the database stores a nullable object path and the server generates temporary signed URLs. JPG/PNG/WebP inputs are limited to 2 MB and normalized before uploading. Saving updates the user menu. Email-confirmation callbacks, password recovery, the financial dashboard, and transfers remain pending. Avatar migrations were applied to the linked project and types regenerated from its schema; synthetic account/file tests ran only locally.
 
 `db:push`, `db:push:dry`, and `db:migrations` explicitly use `--remote`; `db:migrate:local` targets local. Check project placeholders in `db:link` and `db:types` before use. `db:sync` applies remote migrations and generates types; it is not a read-only check. See [Supabase](./supabase/README.md).
 
@@ -41,7 +41,7 @@ To choose an explicit domain, set `SITE_URL` to its complete origin, such as `ht
 
 Vercel Preview/Development deployments emit `noindex` and blocked robots rules, even when the production domain is known. Local development behaves the same without `SITE_URL`. Although the production site may allow crawling, current private/auth route groups retain `noindex` metadata and the sitemap is empty.
 
-The private entry contains a welcome screen, navigation, and a user menu; there is no public landing page. Future public product pages need route metadata/canonical URLs and may be added to the sitemap only when indexable. Profile and future account/transaction pages require authentication and `noindex`; robots.txt does not restrict data access.
+The private entry contains a welcome screen, navigation, and a user menu; there is no public landing page. Future public product pages need route metadata/canonical URLs and may be added to the sitemap only when indexable. Profile, account, category and transaction pages require authentication and `noindex`; robots.txt does not restrict data access.
 
 ## PWA
 
@@ -105,3 +105,7 @@ Directory audits also inspect warnings, deprecated APIs/props, and Tailwind diag
 ## Financial accounts
 
 Apply `supabase/migrations/20261216000000_create_accounts.sql` to the intended Supabase project before deploying the private `/accounts` page. See [financial accounts](supabase/README.md#financial-accounts) for permissions and amount limits.
+
+## Movements
+
+The private [Movimientos module](features/README.md#movements) supports NIO and USD income and expenses with historical [BCN rates](https://www.bcn.gob.ni/descripcion-del-servicio), manual conversion and actual posted amounts. Apply the accounts, categories and transactions migrations in order before deploying. See [Supabase configuration](supabase/README.md#transactions-and-public-rates) for the optional shared cache and [integration tests](tests/README.md#movement-integration) for local verification.

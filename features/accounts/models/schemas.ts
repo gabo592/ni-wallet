@@ -24,6 +24,14 @@ export const formSchema = details.extend({
     ),
 });
 const id = z.uuid();
+export const accountBalancesSchema = z.array(
+  details.extend({
+    id,
+    currency,
+    archived: z.boolean(),
+    balance_cents: z.string().regex(/^\d+$/),
+  }),
+);
 export const commandSchema = z.discriminatedUnion('action', [
   formSchema.extend({ action: z.literal('create'), id }),
   details.extend({ action: z.literal('edit'), id }),

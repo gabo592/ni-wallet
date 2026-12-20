@@ -15,7 +15,7 @@ const account = {
   icon: 'wallet',
   color: 'green',
   currency: 'NIO',
-  opening_cents: 10,
+  balance_cents: '10',
   archived: false,
 } as const;
 function setup() {

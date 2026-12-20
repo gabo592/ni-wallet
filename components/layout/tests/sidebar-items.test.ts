@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Wallet, House } from 'lucide-react';
+import { ArrowLeftRight, Wallet, House, Tags } from 'lucide-react';
 import { sidebarItems } from '../sidebar-items';
 
 describe('sidebarItems', () => {
@@ -7,6 +7,13 @@ describe('sidebarItems', () => {
     expect(sidebarItems).toEqual([
       { id: 'home', icon: House, text: 'Inicio', href: '/' },
       { id: 'accounts', icon: Wallet, text: 'Cuentas', href: '/accounts' },
+      {
+        id: 'transactions',
+        icon: ArrowLeftRight,
+        text: 'Movimientos',
+        href: '/transactions',
+      },
+      { id: 'categories', icon: Tags, text: 'Categorías', href: '/categories' },
     ]);
   });
 });
