@@ -177,17 +177,7 @@ const variants = ["default", "secondary", "outline", "ghost", "destructive", "li
 The columns are default, hover, focus, active and disabled. Add `loading` with Spinner + `disabled` for Button, and `invalid` (`aria-invalid`) for fields:
 
 ```tsx
-<StateMatrix
-  rows={["input"] as const}
-  states={["default", "hover", "focus", "disabled", "invalid"]}
-  render={(_, state) => (
-    <Input
-      placeholder="you@company.com"
-      aria-invalid={state === "invalid" || undefined}
-      {...previewState(state)}
-    />
-  )}
-/>
+<StateMatrix rows={["input"] as const} states={["default", "hover", "focus", "disabled", "invalid"]} render={(_, state) => <Input placeholder="you@company.com" aria-invalid={state === "invalid" || undefined} {...previewState(state)} />} />
 ```
 
 If the DESIGN.md says a state doesn't change ("primary darkens on press only"), leave that column identical. The matrix shows the spec is followed.

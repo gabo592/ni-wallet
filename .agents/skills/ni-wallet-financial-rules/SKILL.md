@@ -13,10 +13,10 @@ Describe the operation with a small before-and-after example. Identify the owner
 
 ## Apply agreed first-release rules
 
-- Each account has one currency, either NIO (C$) or USD (US$). Use the account currency when recording movements.
+- Each account has one currency, either NIO (C$) or USD (US$). Use account-currency cents for balances and totals. A movement may have a different original currency. Preserve the original amount, actual posted amount, rate in NIO per USD, source and optional date-specific BCN reference. Round calculated postings half up once to cents. Actual posted amounts take precedence. Never revalue historical postings when rates change.
 - For cross-currency transfers, capture both actual positive amounts. Debit the source amount and credit the destination amount exactly. Derive the rate as destination units per source unit and label the direction. For example, 365 NIO sent and 10 USD received imply 10/365 USD per NIO, or 36.50 NIO per USD in reverse. Never reconstruct either amount from a rounded rate.
 - Reject an expense that would leave a negative balance. Allow an expense equal to the balance. Enforce this atomically even when the UI shows a stale balance. With 100 NIO available, two simultaneous expenses of 70 NIO must yield one success, one rejection and 30 NIO remaining. An insufficient-funds rejection must leave no expense or balance change.
-- Confirm policies for other debits, fees, credit accounts and backdated corrections when relevant. The expense rule alone does not settle these cases.
+- For movements, require a compatible category, reject future dates in the profile timezone, and check every affected daily closing after backdated creates, edits and soft deletes. Account changes must keep the same denomination. Confirm policies for other debits, fees and credit accounts when relevant. The expense rule alone does not settle these cases.
 
 ## Preserve monetary meaning
 

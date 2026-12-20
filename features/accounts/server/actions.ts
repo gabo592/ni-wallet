@@ -4,7 +4,7 @@ import { flattenError } from 'zod';
 import { getCurrentUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { commandSchema } from '../models/schemas';
-import { parseCents } from '../models/money';
+import { parseCents } from '@/lib/money';
 import type { AccountCommand, AccountResult } from '../models/types';
 
 export async function saveAccount(

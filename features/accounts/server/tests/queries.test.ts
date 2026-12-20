@@ -44,8 +44,14 @@ describe('getAccounts', () => {
   });
   it('reads all pages before computing totals', async () => {
     rows
-      .mockReturnValueOnce({ count: 2, data: [{ id: '1' }] })
-      .mockReturnValueOnce({ count: 2, data: [{ id: '2' }] });
+      .mockReturnValueOnce({
+        count: 2,
+        data: [{ balance_cents: '100', id: '1' }],
+      })
+      .mockReturnValueOnce({
+        count: 2,
+        data: [{ balance_cents: '100', id: '2' }],
+      });
     expect((await getAccounts()).accounts).toHaveLength(2);
     expect(rows).toHaveBeenLastCalledWith(1, 1000);
   });

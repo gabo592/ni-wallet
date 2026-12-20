@@ -59,3 +59,11 @@ Default Auth E2E tests do not create remote accounts. Real integration checks mu
 pgTAP suites live in `supabase/tests/database/*.test.sql`, cover policies, and are exempt from TypeScript's one-to-one correspondence. Run `supabase test db` with the local stack active. Verify cross-user isolation, column permissions, triggers, cascading deletion, and Storage policies. Future financial operations require atomicity/precision tests.
 
 Document async Server Component limitations and use E2E for flows not measured by Vitest. Report mocked tests, local integration, and remote checks separately.
+
+## Category integration
+
+The regular suite checks the private redirect. To include the authenticated flow, start local Supabase, apply migrations and run `pnpm test:e2e` with both public variables from the local stack (API at `http://127.0.0.1:54321`), `LOCAL_CATEGORIES_E2E=1` and the local admin key in the process-only `LOCAL_SUPABASE_TEST_KEY` variable. Never use hosted credentials. The admin client creates and removes a synthetic fixture. Chromium signs in through the UI and checks both themes and sizes, creation, editing, archiving, restoration and persistence. Tracing is disabled for this fixture.
+
+## Movement integration
+
+Use the category integration setup with `LOCAL_MOVEMENTS_E2E=1` to run the authenticated movements test. Both suites may run together. Build against local public variables before starting Chromium. Set `VERIFY_BCN=1` to require the historical reference for January 15, 2025 from the cache or live SOAP service. The default authenticated flow can finish with a manual debit if the service is offline. The test checks two concurrent RPC debits, converted postings, filters, editing, soft deletion, account reconciliation and both themes. The fixture is deleted in a finally block. Unit tests mock provider boundaries. pgTAP checks cross-user isolation, permissions, exact conversion, backdating, pagination and rollback in local Postgres.

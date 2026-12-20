@@ -3,15 +3,8 @@ import type { Tables, Enums } from '@/lib/supabase/types';
 import type { formSchema, commandSchema } from './schemas';
 export type Account = Pick<
   Tables<'accounts'>,
-  | 'id'
-  | 'name'
-  | 'kind'
-  | 'icon'
-  | 'color'
-  | 'currency'
-  | 'opening_cents'
-  | 'archived'
->;
+  'id' | 'name' | 'kind' | 'icon' | 'color' | 'currency' | 'archived'
+> & { balance_cents: string };
 export type Currency = Enums<'account_currency'>;
 export type AccountData = { accounts: Account[]; defaultCurrency: Currency };
 export type AccountForm = z.infer<typeof formSchema>;

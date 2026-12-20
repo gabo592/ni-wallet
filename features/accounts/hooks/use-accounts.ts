@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { useGuardedSubmit } from '@/hooks/use-guarded-submit';
 import { saveAccount } from '../server/actions';
 import { formSchema } from '../models/schemas';
-import { money, totals } from '../models/money';
+import { money } from '@/lib/money';
+import { totals } from '../models/money';
 import type {
   Account,
   AccountForm,

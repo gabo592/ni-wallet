@@ -117,7 +117,7 @@ function AccountRow({
         </p>
       </div>
       <p className="col-span-2 col-start-2 row-start-2 font-semibold tabular-nums wrap-anywhere sm:col-auto sm:row-auto">
-        {controls.display(account.opening_cents, account.currency)}
+        {controls.display(BigInt(account.balance_cents), account.currency)}
       </p>
       <div className="col-start-3 row-start-1 flex sm:col-auto sm:row-auto">
         <Button

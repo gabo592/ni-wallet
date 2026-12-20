@@ -12,7 +12,13 @@ test.describe('Route access', () => {
     await expect(page).toHaveURL('/auth/login');
   });
 
-  for (const privateRoute of ['/', '/profile', '/accounts']) {
+  for (const privateRoute of [
+    '/',
+    '/profile',
+    '/accounts',
+    '/categories',
+    '/transactions',
+  ]) {
     test(`redirects unauthenticated visitors from ${privateRoute} to login`, async ({
       page,
     }) => {
