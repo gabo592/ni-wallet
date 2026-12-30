@@ -84,7 +84,10 @@ test.describe('Cards with local Supabase', () => {
       }
       await page.goto('/transactions');
       await page
-        .getByRole('button', { name: 'Registrar compra con tarjeta' })
+        .getByRole('button', { name: 'Más acciones de movimientos' })
+        .click();
+      await page
+        .getByRole('menuitem', { name: 'Registrar compra con tarjeta' })
         .click();
       await expect(page.locator('#card-field-card')).toContainText(
         'Viajes Plus',

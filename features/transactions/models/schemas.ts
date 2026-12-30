@@ -139,12 +139,13 @@ export type HistoryData = z.infer<typeof pageSchema>;
 export type Row = HistoryData['rows'][number];
 export type Params = Record<string, string | string[] | undefined>;
 export function filtersFor(params: Params, today: string) {
+  const requestedDay = date.optional().catch(undefined).parse(params.day);
   const m = z
     .string()
     .regex(/^(?!0000)\d{4}-(?:0[1-9]|1[012])$/)
     .refine((s) => s <= today.slice(0, 7))
     .catch(today.slice(0, 7))
-    .parse(params.month);
+    .parse(params.month ?? requestedDay?.slice(0, 7));
   const start = m + '-01';
   const next = new Date(start + 'T00:00:00Z');
   next.setUTCMonth(next.getUTCMonth() + 1);
@@ -162,10 +163,9 @@ export function filtersFor(params: Params, today: string) {
       category: id.optional().catch(undefined),
       kind: kind.optional().catch(undefined),
       search: z.string().trim().max(100).catch(''),
-      day: date.optional().catch(undefined),
     })
     .parse(params);
-  const day = filter.day?.startsWith(m) ? filter.day : undefined;
+  const day = requestedDay?.startsWith(m) ? requestedDay : undefined;
   return {
     ...filter,
     day,
@@ -182,3 +182,26 @@ export type Data = HistoryData & {
   today: string;
   filters: ReturnType<typeof filtersFor>;
 };
+
+export function historyHref(
+  filters: Pick<
+    Data['filters'],
+    'month' | 'day' | 'account' | 'category' | 'search' | 'page'
+  > & { kind?: string },
+  today: string,
+) {
+  const { month, day, kind, search, account, category, page } = filters;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries({
+    month: !day && month !== today.slice(0, 7) ? month : undefined,
+    day,
+    kind,
+    search,
+    account,
+    category,
+    page: page > 1 ? String(page) : undefined,
+  })) {
+    if (value) query.set(key, value);
+  }
+  return query.size ? '/transactions?' + query : '/transactions';
+}

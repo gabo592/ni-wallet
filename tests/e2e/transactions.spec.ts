@@ -94,13 +94,43 @@ test.describe('Movements with local Supabase', () => {
       await expect(page.locator('#movement-rate')).toHaveValue('36.5');
       await page.locator('#movement-submit').click();
       await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 20000 });
+      await page.getByRole('tab', { name: 'Gastos' }).click();
+      await expect(page.getByRole('tab', { name: 'Gastos' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await page.getByRole('button', { name: 'Filtros' }).click();
+      await expect(
+        page.getByRole('dialog', { name: 'Filtros de movimientos' }),
+      ).toHaveAttribute('data-swipe-direction', 'right');
       await page.locator('#filter-day').fill('2025-01-15');
       await page.locator('#filter-search').fill('Café');
-      await page.locator('#filter-kind').click();
-      await page.getByRole('menuitem', { name: 'Gastos' }).click();
       await page.locator('#filter-apply').click();
       await expect(page.getByText(/1 movimiento ·/)).toBeVisible();
       await expect(page.getByText('Café', { exact: true })).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+        day: '2025-01-15',
+        kind: 'expense',
+        search: 'Café',
+      });
+      await page.reload();
+      await page.setViewportSize({ width: 390, height: 880 });
+      await page.getByRole('button', { name: 'Filtros' }).click();
+      const mobileFilters = page.getByRole('dialog', {
+        name: 'Filtros de movimientos',
+      });
+      await expect(mobileFilters).toHaveAttribute(
+        'data-swipe-direction',
+        'down',
+      );
+      await expect(
+        mobileFilters.locator('[data-slot="drawer-swipe-handle"]'),
+      ).toBeVisible();
+      await expect(mobileFilters.getByLabel('Buscar')).toHaveValue('Café');
+      await mobileFilters
+        .getByRole('button', { name: 'Cerrar filtros' })
+        .click();
       await page.goto('/transactions?month=2025-01');
       await expect(page.getByText('Café', { exact: true })).toBeVisible();
       await expect(page.getByText('− C$ 18.25')).toBeVisible();
