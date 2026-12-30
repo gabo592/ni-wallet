@@ -8,6 +8,20 @@ vi.mock('../../server/actions', () => ({
   lookupRate: vi.fn(),
 }));
 describe('MovementsPanel', () => {
+  it('links card charges to their own workspace', () => {
+    render(
+      <MovementsPanel
+        data={{
+          ...data,
+          rows: [{ ...row, card: { name: 'Viajes', currency: 'USD' } }],
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Ver tarjeta' })).toHaveAttribute(
+      'href',
+      '/cards',
+    );
+  });
   it('labels a single result', () => {
     render(<MovementsPanel data={data} />);
     expect(screen.getByText(/1 movimiento ·/)).toBeVisible();

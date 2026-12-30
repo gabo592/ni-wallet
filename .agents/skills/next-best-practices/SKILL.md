@@ -1,12 +1,12 @@
 ---
 name: next-best-practices
-description: Next.js best practices - file conventions, RSC boundaries, data patterns, async APIs, metadata, error handling, route handlers, image/font optimization, bundling
+description: Implement or review Next.js App Router conventions, server/client boundaries, request APIs, caching, routing, metadata and framework asset integration.
 user-invocable: false
 ---
 
 # Next.js Best Practices
 
-Apply these rules when writing or reviewing Next.js code.
+Read the relevant guide in the installed Next.js documentation first. Use only the matching sections and references below.
 
 ## File Conventions
 

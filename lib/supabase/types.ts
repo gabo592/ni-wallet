@@ -54,6 +54,104 @@ export type Database = {
         };
         Relationships: [];
       };
+      card_operations: {
+        Row: {
+          card_id: string | null;
+          category_id: string | null;
+          created_at: string;
+          description: string;
+          destination: string | null;
+          id: string;
+          kind: string;
+          operation_date: string;
+          origin: string | null;
+          original_cents: number;
+          original_currency: Database['public']['Enums']['account_currency'];
+          posted_cents: number;
+          posted_currency: Database['public']['Enums']['account_currency'];
+          rate: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          card_id?: string | null;
+          category_id?: string | null;
+          created_at?: string;
+          description: string;
+          destination?: string | null;
+          id: string;
+          kind: string;
+          operation_date: string;
+          origin?: string | null;
+          original_cents: number;
+          original_currency: Database['public']['Enums']['account_currency'];
+          posted_cents: number;
+          posted_currency: Database['public']['Enums']['account_currency'];
+          rate?: never;
+          user_id: string;
+        };
+        Update: {
+          card_id?: string | null;
+          category_id?: string | null;
+          created_at?: string;
+          description?: string;
+          destination?: string | null;
+          id?: string;
+          kind?: string;
+          operation_date?: string;
+          origin?: string | null;
+          original_cents?: number;
+          original_currency?: Database['public']['Enums']['account_currency'];
+          posted_cents?: number;
+          posted_currency?: Database['public']['Enums']['account_currency'];
+          rate?: never;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_operations_card_id_fkey';
+            columns: ['card_id'];
+            isOneToOne: false;
+            referencedRelation: 'credit_cards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_operations_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_operations_destination_fkey';
+            columns: ['destination'];
+            isOneToOne: false;
+            referencedRelation: 'account_balances';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_operations_destination_fkey';
+            columns: ['destination'];
+            isOneToOne: false;
+            referencedRelation: 'accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_operations_origin_fkey';
+            columns: ['origin'];
+            isOneToOne: false;
+            referencedRelation: 'account_balances';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_operations_origin_fkey';
+            columns: ['origin'];
+            isOneToOne: false;
+            referencedRelation: 'accounts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       categories: {
         Row: {
           archived: boolean;
@@ -81,6 +179,58 @@ export type Database = {
           id?: string;
           kind?: Database['public']['Enums']['category_kind'];
           name?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      credit_cards: {
+        Row: {
+          brand: Database['public']['Enums']['card_brand'];
+          currency: Database['public']['Enums']['account_currency'];
+          deleted_at: string | null;
+          id: string;
+          last_four: string | null;
+          limit_cents: number;
+          name: string;
+          next_cutoff: string | null;
+          next_payment: string | null;
+          previous_nio_cents: number | null;
+          previous_usd_cents: number | null;
+          reported_nio_cents: number | null;
+          reported_usd_cents: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand: Database['public']['Enums']['card_brand'];
+          currency: Database['public']['Enums']['account_currency'];
+          deleted_at?: string | null;
+          id: string;
+          last_four?: string | null;
+          limit_cents: number;
+          name: string;
+          next_cutoff?: string | null;
+          next_payment?: string | null;
+          previous_nio_cents?: number | null;
+          previous_usd_cents?: number | null;
+          reported_nio_cents?: number | null;
+          reported_usd_cents?: number | null;
+          user_id?: string;
+        };
+        Update: {
+          brand?: Database['public']['Enums']['card_brand'];
+          currency?: Database['public']['Enums']['account_currency'];
+          deleted_at?: string | null;
+          id?: string;
+          last_four?: string | null;
+          limit_cents?: number;
+          name?: string;
+          next_cutoff?: string | null;
+          next_payment?: string | null;
+          previous_nio_cents?: number | null;
+          previous_usd_cents?: number | null;
+          reported_nio_cents?: number | null;
+          reported_usd_cents?: number | null;
           user_id?: string;
         };
         Relationships: [];
@@ -252,13 +402,29 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
+      wallet_entries: {
+        Row: {
+          account_id: string | null;
+          day: string | null;
+          delta: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      card_workspace: { Args: Record<PropertyKey, never>; Returns: Json };
+      check_wallet_closings: { Args: { ids: string[] }; Returns: undefined };
+      post_card_operation: { Args: { entry: Json }; Returns: undefined };
       save_transaction: {
         Args: { p_data: Json; p_id: string; p_revision: number };
         Returns: undefined;
       };
       seed_categories: { Args: { owner_id: string }; Returns: undefined };
+      set_card_deleted: {
+        Args: { card_id: string; deleted: boolean };
+        Returns: boolean;
+      };
       transaction_page: { Args: { filters: Json }; Returns: Json };
     };
     Enums: {
@@ -266,6 +432,8 @@ export type Database = {
       account_currency: 'NIO' | 'USD';
       account_icon: 'wallet' | 'bank' | 'piggy' | 'phone' | 'coins';
       account_kind: 'cash' | 'bank' | 'savings' | 'digital';
+      card_brand:
+        'visa' | 'mastercard' | 'amex' | 'discover' | 'diners' | 'other';
       category_color: 'green' | 'blue' | 'purple' | 'orange' | 'pink';
       category_icon:
         | 'food'
@@ -409,6 +577,7 @@ export const Constants = {
       account_currency: ['NIO', 'USD'],
       account_icon: ['wallet', 'bank', 'piggy', 'phone', 'coins'],
       account_kind: ['cash', 'bank', 'savings', 'digital'],
+      card_brand: ['visa', 'mastercard', 'amex', 'discover', 'diners', 'other'],
       category_color: ['green', 'blue', 'purple', 'orange', 'pink'],
       category_icon: [
         'food',

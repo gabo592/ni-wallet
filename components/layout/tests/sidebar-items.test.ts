@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ArrowLeftRight, Wallet, House, Tags } from 'lucide-react';
+import { CreditCard, ArrowLeftRight, Wallet, House, Tags } from 'lucide-react';
 import { sidebarItems } from '../sidebar-items';
 
 describe('sidebarItems', () => {
@@ -13,6 +13,7 @@ describe('sidebarItems', () => {
         text: 'Movimientos',
         href: '/transactions',
       },
+      { id: 'cards', icon: CreditCard, text: 'Tarjetas', href: '/cards' },
       { id: 'categories', icon: Tags, text: 'Categorías', href: '/categories' },
     ]);
   });

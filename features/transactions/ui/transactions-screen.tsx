@@ -2,10 +2,30 @@ import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Params } from '../models/schemas';
 import { getHistory } from '../server/queries';
+import { getWorkspace } from '@/features/cards/server/queries';
+import { CardMovementActions } from '@/features/cards/ui/card-movement-actions';
+import { lookupRate } from '../server/actions';
 import { MovementsPanel } from './movements-panel';
 
 async function History({ params }: { params: Promise<Params> }) {
-  return <MovementsPanel data={await getHistory(await params)} />;
+  const [data, workspace] = await Promise.all([
+    params.then(getHistory),
+    getWorkspace(),
+  ]);
+  const reference = workspace.cards.some((card) => !card.deleted_at)
+    ? await lookupRate(workspace.today)
+    : null;
+  return (
+    <MovementsPanel
+      data={data}
+      cardActions={
+        <CardMovementActions
+          data={{ ...workspace, operations: [] }}
+          reference={reference}
+        />
+      }
+    />
+  );
 }
 export function TransactionsScreen({ params }: { params: Promise<Params> }) {
   return (
