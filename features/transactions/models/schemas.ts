@@ -126,6 +126,7 @@ export const pageSchema = z.object({
   rows: z.array(
     z.object({
       ...base,
+      card: z.object({ name: z.string(), currency }).nullish(),
       original: z.int(),
       applied: z.int(),
       source: source.nullable(),

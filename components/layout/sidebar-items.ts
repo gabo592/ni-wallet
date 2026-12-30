@@ -1,4 +1,5 @@
 import {
+  CreditCard,
   ArrowLeftRight,
   Wallet,
   House,
@@ -22,5 +23,6 @@ export const sidebarItems: readonly SidebarItem[] = [
     text: 'Movimientos',
     href: '/transactions',
   },
+  { id: 'cards', icon: CreditCard, text: 'Tarjetas', href: '/cards' },
   { id: 'categories', icon: Tags, text: 'Categorías', href: '/categories' },
 ];

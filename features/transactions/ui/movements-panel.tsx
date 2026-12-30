@@ -123,7 +123,13 @@ function url(f: Data['filters'], change: Record<string, string>) {
     if (value) query.set(key, value);
   return '/transactions?' + query.toString();
 }
-export function MovementsPanel({ data }: { data: Data }) {
+export function MovementsPanel({
+  data,
+  cardActions,
+}: {
+  data: Data;
+  cardActions?: React.ReactNode;
+}) {
   const c = useMovements(data);
   const { rows, filters: f, count, totals } = data;
   const accounts = new Map(data.accounts.map((a) => [a.id, a]));
@@ -150,6 +156,7 @@ export function MovementsPanel({ data }: { data: Data }) {
           </Link>
         )}
       </header>
+      {cardActions}
       <Filters data={data} key={JSON.stringify(f)} />
       {totals.map(({ currency, income, expense }) => (
         <dl
@@ -184,7 +191,7 @@ export function MovementsPanel({ data }: { data: Data }) {
       <div>
         {rows.map((row, index) => {
           const category = categories.get(row.category)!;
-          const account = accounts.get(row.account)!;
+          const account = row.card ?? accounts.get(row.account)!;
           const Icon = icons[category.icon];
           const income = row.kind === 'income';
           const title = row.description || category.name;
@@ -235,29 +242,35 @@ export function MovementsPanel({ data }: { data: Data }) {
                     </p>
                   )}
                 </div>
-                <div className="col-start-3 row-start-1 flex sm:col-auto sm:row-auto">
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    disabled={account.archived}
-                    id={'edit-' + row.id}
-                    data-test-id={'edit-' + row.id}
-                    aria-label={'Editar ' + title}
-                    onClick={() => c.open(row)}
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    id={'remove-' + row.id}
-                    data-test-id={'remove-' + row.id}
-                    aria-label={'Eliminar ' + title}
-                    onClick={() => c.open(row, true)}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
+                {row.card ? (
+                  <Link className="text-sm underline" href="/cards">
+                    Ver tarjeta
+                  </Link>
+                ) : (
+                  <div className="col-start-3 row-start-1 flex sm:col-auto sm:row-auto">
+                    <Button
+                      variant="ghost"
+                      size="icon-lg"
+                      disabled={accounts.get(row.account)!.archived}
+                      id={'edit-' + row.id}
+                      data-test-id={'edit-' + row.id}
+                      aria-label={'Editar ' + title}
+                      onClick={() => c.open(row)}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-lg"
+                      id={'remove-' + row.id}
+                      data-test-id={'remove-' + row.id}
+                      aria-label={'Eliminar ' + title}
+                      onClick={() => c.open(row, true)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                )}
               </article>
             </div>
           );
