@@ -110,3 +110,7 @@ The shared public `exchange_rates` table stores BCN observations by date. Authen
 ## Credit cards
 
 Apply the cards and transfers migrations in order, including `20261222000200_card_identity.sql`. Existing cards receive the neutral `other` brand. New registrations must specify the brand. The optional `last_four` column accepts SQL NULL or four ASCII digits. The owner-scoped card workspace exposes these fields for display.
+
+## Monthly budgets
+
+`public.monthly_budgets` stores one limit per owner, month, expense category and currency. RLS scopes reads, edits and deletions to the owner and permits new limits only for active expense categories the owner can access. Only the amount is editable. `public.budget_month` reads both ledgers under the user's session and returns exact limits and spending as integer-cent strings. See `supabase/tests/database/budgets_rls.test.sql` for currency, date, lifecycle and authorization cases.

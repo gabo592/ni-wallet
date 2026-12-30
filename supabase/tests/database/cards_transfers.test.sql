@@ -22,7 +22,7 @@ select post_card_operation(pg_temp.op('payment','NIO',365000));
 select is(card_workspace()->'cards'->0->>'usd','60000','USD debt stays separate');
 select is(card_workspace()->'cards'->0->>'nio','1460000','Payment reduces only NIO debt');
 select is((select balance_cents from account_balances where id=auth.uid()),'635000','Payment debits the funding account');
-select throws_ok($select post_card_operation(pg_temp.op('transfer','NIO',36500)||'{"postedCurrency":"USD","posted":1000}')$,'23514',null,'New transfers are rejected');
+select throws_ok($$select post_card_operation(pg_temp.op('transfer','NIO',36500)||'{"postedCurrency":"USD","posted":1000}')$$,'23514',null,'New transfers are rejected');
 select is((select balance_cents from account_balances where currency='USD'),'0','Rejected transfer leaves the destination unchanged');
 select is((select balance_cents from account_balances where currency='NIO'),'635000','Rejected transfer leaves the origin unchanged');
 select is(transaction_page('{"start":"2025-01-01","end":"2025-02-01","search":"","offset":0}')->>'count','2','Only purchases count as expenses');

@@ -65,5 +65,6 @@ export async function saveCategory(
     return failure;
   }
   revalidatePath('/categories');
+  revalidatePath('/budgets');
   return { ok: true };
 }

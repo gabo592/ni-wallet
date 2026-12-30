@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { money } from '@/lib/money';
 import { historyPageSize, type HistoryParams } from '../models/card-history';
 import { getCardHistory } from '../server/card-history';
@@ -157,8 +157,7 @@ export async function CardHistoryScreen({
             <FieldGroup className="gap-3 sm:flex-row sm:items-end">
               <Field className="sm:w-auto">
                 <FieldLabel htmlFor="history-from">Desde</FieldLabel>
-                <Input
-                  type="date"
+                <DatePicker
                   id="history-from"
                   name="from"
                   max={today}
@@ -168,8 +167,7 @@ export async function CardHistoryScreen({
               </Field>
               <Field className="sm:w-auto">
                 <FieldLabel htmlFor="history-to">Hasta</FieldLabel>
-                <Input
-                  type="date"
+                <DatePicker
                   id="history-to"
                   name="to"
                   max={today}

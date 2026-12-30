@@ -64,7 +64,11 @@ describe('saveMovement', () => {
       rate: null,
       source: null,
     });
-    expect(revalidate.mock.calls).toEqual([['/transactions'], ['/accounts']]);
+    expect(revalidate.mock.calls).toEqual([
+      ['/transactions'],
+      ['/accounts'],
+      ['/budgets'],
+    ]);
     await saveMovement({
       ...draft,
       currency: 'USD',

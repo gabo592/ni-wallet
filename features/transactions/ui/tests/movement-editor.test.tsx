@@ -1,5 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, act, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  act,
+  waitFor,
+  fireEvent,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MovementEditor } from '../movement-editor';
 import { useMovements } from '../../hooks/use-movements';
@@ -51,11 +57,17 @@ describe('MovementEditor', () => {
     save.mockReturnValueOnce(wait.promise);
     render(<Harness />);
     await user.click(screen.getByText('Edit'));
+    fireEvent.change(document.getElementById('movement-date')!, {
+      target: { value: '2025-01-14' },
+    });
     await user.clear(document.getElementById('movement-original')!);
     await user.type(document.getElementById('movement-original')!, '20');
     await user.click(screen.getByText('Guardar'));
     await user.click(await screen.findByText('Confirmar cambios'));
     expect(await screen.findByText('Guardando…')).toBeDisabled();
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ date: '2025-01-14' }),
+    );
     await act(async () => wait.resolve({ ok: true }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

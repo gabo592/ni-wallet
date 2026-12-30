@@ -2,6 +2,7 @@
 import { Controller } from 'react-hook-form';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import {
   Field,
@@ -210,17 +211,24 @@ export function MovementEditor({ c, today }: { c: Controls; today: string }) {
                                 </DropdownMenuGroup>
                               </DropdownMenuContent>
                             </DropdownMenu>
+                          ) : key === 'date' ? (
+                            <DatePicker
+                              {...props}
+                              name={field.name}
+                              ref={field.ref}
+                              onBlur={field.onBlur}
+                              disabled={pending}
+                              max={today}
+                              value={field.value}
+                              onValueChange={(value) => update(key, value)}
+                            />
                           ) : (
                             <Input
                               {...field}
                               {...props}
                               disabled={pending}
-                              type={key === 'date' ? 'date' : 'text'}
-                              max={key === 'date' ? today : undefined}
                               inputMode={
-                                key === 'description' || key === 'date'
-                                  ? undefined
-                                  : 'decimal'
+                                key === 'description' ? undefined : 'decimal'
                               }
                               value={
                                 key === 'rate' && v.source === 'manual'
