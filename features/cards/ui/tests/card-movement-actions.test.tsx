@@ -33,32 +33,48 @@ describe('CardMovementActions', () => {
   it('opens the purchase and payment forms from Movimientos', async () => {
     const user = userEvent.setup();
     render(<CardMovementActions data={data} reference={null} />);
+    const more = screen.getByRole('button', {
+      name: 'Más acciones de movimientos',
+    });
+    expect(screen.queryByText('Registrar compra con tarjeta')).toBeNull();
+    await user.click(more);
     await user.click(
-      screen.getByRole('button', { name: 'Registrar compra con tarjeta' }),
+      await screen.findByRole('menuitem', {
+        name: 'Registrar compra con tarjeta',
+      }),
     );
     expect(
       await screen.findByRole('dialog', { name: 'Registrar compra' }),
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-    await user.click(screen.getByRole('button', { name: 'Pagar tarjeta' }));
+    await user.click(more);
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Pagar tarjeta' }),
+    );
     expect(
       await screen.findByRole('dialog', { name: 'Pagar tarjeta' }),
     ).toBeVisible();
   });
 
-  it('requires an active card and disables operations without their prerequisites', () => {
+  it('requires an active card and disables operations without their prerequisites', async () => {
+    const user = userEvent.setup();
     const view = render(
       <CardMovementActions
         data={{ ...data, categories: [], accounts: [] }}
         reference={null}
       />,
     );
+    await user.click(
+      screen.getByRole('button', { name: 'Más acciones de movimientos' }),
+    );
     expect(
-      screen.getByRole('button', { name: 'Registrar compra con tarjeta' }),
-    ).toBeDisabled();
+      await screen.findByRole('menuitem', {
+        name: 'Registrar compra con tarjeta',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true');
     expect(
-      screen.getByRole('button', { name: 'Pagar tarjeta' }),
-    ).toBeDisabled();
+      screen.getByRole('menuitem', { name: 'Pagar tarjeta' }),
+    ).toHaveAttribute('aria-disabled', 'true');
     view.rerender(
       <CardMovementActions
         data={{

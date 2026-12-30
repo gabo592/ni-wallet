@@ -81,7 +81,7 @@ The private `/categories` route groups active categories by expense and income. 
 
 ## Movements
 
-`/transactions` loads a monthly history by profile timezone. URL filters support exact date, account, category, type, description or name search and 25-row pages. Totals cover the whole selection per account currency. Dates are calendar days. The account screen reads the same ledger through the invoker view. Archived accounts keep history and must be restored to edit entries. An archived category may stay on its existing movement.
+`/transactions` loads a monthly history by profile timezone. The filter drawer opens on the right on larger screens and from the bottom with a swipe handle on mobile. Its applied filters stay in the URL and support exact date, account, category, description or name search and 25-row pages. Tabs select all movements, income or expenses. URLs omit empty filters, the default month, the month implied by a specific date, and the first page. The new movement split button groups the primary account movement action with credit card purchase and payment actions. Totals cover the whole selection per account currency. Dates are calendar days. The account screen reads the same ledger through the invoker view. Archived accounts keep history and must be restored to edit entries. An archived category may stay on its existing movement.
 
 New entries require an active account and compatible category. Edit within the original account denomination only. A financial change requires confirmation. Deletion is logical. Changing descriptions or categories preserves both amounts and the historical rate. Each draft reuses its UUID, and the revision rejects stale edits and deletions.
 

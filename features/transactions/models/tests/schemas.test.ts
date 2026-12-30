@@ -1,7 +1,35 @@
 import { describe, it, expect } from 'vitest';
-import { conversion, formSchema, filtersFor, pageSchema } from '../schemas';
+import {
+  conversion,
+  formSchema,
+  filtersFor,
+  historyHref,
+  pageSchema,
+} from '../schemas';
 import { draft, data } from './fixtures';
 describe('transaction validation', () => {
+  it('serializes only active filters and derives the month of an exact date', () => {
+    expect(
+      historyHref(filtersFor({ search: '  ' }, draft.date), draft.date),
+    ).toBe('/transactions');
+    const month = filtersFor({ month: '2024-12', page: '2' }, draft.date);
+    expect(historyHref(month, draft.date)).toBe(
+      '/transactions?month=2024-12&page=2',
+    );
+    const day = filtersFor(
+      { day: '2024-02-29', month: '2024-02', search: ' Café ' },
+      draft.date,
+    );
+    const href = historyHref(day, draft.date);
+    expect(href).toBe('/transactions?day=2024-02-29&search=Caf%C3%A9');
+    expect(
+      filtersFor(
+        Object.fromEntries(new URL(href, 'https://example.test').searchParams),
+        draft.date,
+      ),
+    ).toEqual(day);
+  });
+
   it('rejects invalid amounts, dates and long descriptions', () => {
     expect(pageSchema.parse(data).rows).toHaveLength(1);
     for (const change of [
