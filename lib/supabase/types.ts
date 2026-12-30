@@ -266,6 +266,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      monthly_budgets: {
+        Row: {
+          category_id: string;
+          currency: Database['public']['Enums']['account_currency'];
+          limit_cents: number;
+          month: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          currency: Database['public']['Enums']['account_currency'];
+          limit_cents: number;
+          month: string;
+          user_id?: string;
+        };
+        Update: {
+          category_id?: string;
+          currency?: Database['public']['Enums']['account_currency'];
+          limit_cents?: number;
+          month?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_budgets_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -413,6 +446,7 @@ export type Database = {
       };
     };
     Functions: {
+      budget_month: { Args: { p_month?: string }; Returns: Json };
       card_workspace: { Args: Record<PropertyKey, never>; Returns: Json };
       check_wallet_closings: { Args: { ids: string[] }; Returns: undefined };
       post_card_operation: { Args: { entry: Json }; Returns: undefined };

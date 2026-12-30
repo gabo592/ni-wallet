@@ -94,7 +94,7 @@ export async function saveOperation(input: unknown): Promise<Result> {
       }
     }
     revalidatePath('/cards/[cardId]', 'page');
-    for (const path of ['/cards', '/accounts', '/transactions'])
+    for (const path of ['/cards', '/accounts', '/transactions', '/budgets'])
       revalidatePath(path);
     return { ok: true };
   } catch {

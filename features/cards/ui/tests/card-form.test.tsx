@@ -67,6 +67,9 @@ describe('CardForm', () => {
       'La compra supera el disponible estimado.',
     );
     expect(dialog.getByLabelText(/Fecha/)).toHaveAttribute('max', data.today);
+    fireEvent.change(dialog.getByLabelText(/Fecha/), {
+      target: { value: '2027-01-06' },
+    });
     fireEvent.change(dialog.getByLabelText(/Descripción/), {
       target: { value: 'Supermercado' },
     });
@@ -79,6 +82,7 @@ describe('CardForm', () => {
         original: '401.50',
         posted: '11',
         description: 'Supermercado',
+        date: '2027-01-06',
       }),
     );
   });

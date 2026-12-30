@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CreditCard, ArrowLeftRight, Wallet, House, Tags } from 'lucide-react';
+import {
+  CreditCard,
+  ChartPie,
+  ArrowLeftRight,
+  Wallet,
+  House,
+  Tags,
+} from 'lucide-react';
 import { sidebarItems } from '../sidebar-items';
 
 describe('sidebarItems', () => {
@@ -14,6 +21,7 @@ describe('sidebarItems', () => {
         href: '/transactions',
       },
       { id: 'cards', icon: CreditCard, text: 'Tarjetas', href: '/cards' },
+      { id: 'budgets', icon: ChartPie, text: 'Presupuestos', href: '/budgets' },
       { id: 'categories', icon: Tags, text: 'Categorías', href: '/categories' },
     ]);
   });

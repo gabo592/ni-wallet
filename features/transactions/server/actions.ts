@@ -116,5 +116,6 @@ export async function saveMovement(input: Command): Promise<Result> {
   }
   revalidatePath('/transactions');
   revalidatePath('/accounts');
+  revalidatePath('/budgets');
   return { ok: true };
 }

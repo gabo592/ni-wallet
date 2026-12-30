@@ -24,6 +24,7 @@ import {
   DrawerFooter,
 } from '@/components/ui/drawer';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Field, FieldLabel, FieldGroup } from '@/components/ui/field';
 import {
@@ -121,15 +122,27 @@ function Filters({ data, onApply }: { data: Data; onApply: () => void }) {
             <FieldLabel htmlFor={'filter-' + key}>
               {{ month: 'Mes', day: 'Fecha exacta', search: 'Buscar' }[key]}
             </FieldLabel>
-            <Input
-              id={'filter-' + key}
-              data-test-id={'filter-' + key}
-              name={key}
-              value={f[key] ?? ''}
-              onChange={(event) => choose(key, event.target.value)}
-              type={key === 'day' ? 'date' : key}
-              maxLength={100}
-            />
+            {key === 'search' ? (
+              <Input
+                id="filter-search"
+                data-test-id="filter-search"
+                name={key}
+                value={f.search}
+                onChange={(event) => choose(key, event.target.value)}
+                type="search"
+                maxLength={100}
+              />
+            ) : (
+              <DatePicker
+                id={'filter-' + key}
+                data-test-id={'filter-' + key}
+                name={key}
+                value={f[key] ?? ''}
+                onValueChange={(value) => choose(key, value)}
+                monthOnly={key === 'month'}
+                max={key === 'month' ? data.today.slice(0, 7) : data.today}
+              />
+            )}
           </Field>
         ))}
         {(['account', 'category'] as const).map((key) => (

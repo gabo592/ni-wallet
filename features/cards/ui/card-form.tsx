@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/select';
 import { Controller } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import {
   FieldGroup,
@@ -195,15 +196,26 @@ export function CardForm({
                             </SelectGroup>
                           </SelectContent>
                         </Select>
+                      ) : key === 'date' ||
+                        key === 'nextCutoff' ||
+                        key === 'nextPayment' ? (
+                        <DatePicker
+                          id={id}
+                          data-test-id={id}
+                          aria-required={required}
+                          aria-invalid={fieldState.invalid}
+                          aria-describedby={props['aria-describedby']}
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          value={field.value}
+                          disabled={c.pending}
+                          max={key === 'date' ? data.today : undefined}
+                          onValueChange={(value) => c.update(key, value)}
+                        />
                       ) : (
                         <Input
                           {...props}
-                          type={
-                            ['date', 'nextCutoff', 'nextPayment'].includes(key)
-                              ? 'date'
-                              : 'text'
-                          }
-                          max={key === 'date' ? data.today : undefined}
                           maxLength={key === 'lastFour' ? 4 : undefined}
                           autoComplete={key === 'lastFour' ? 'off' : undefined}
                           inputMode={
