@@ -1,12 +1,6 @@
 import { AppLogo } from '@/components/common/app-logo';
 import { ModeToggle } from '@/components/common/mode-toggle';
-import {
-  Card,
-  CardHeader,
-  CardContent,
-  CardDescription,
-} from '@/components/ui/card';
-import { ArrowUpRight } from 'lucide-react';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { LoginForm } from './login-form';
 
 export function LoginScreen() {
@@ -14,95 +8,68 @@ export function LoginScreen() {
     <div
       id="login-screen"
       data-test-id="login-screen"
-      className="flex min-h-(--app-height) flex-col bg-muted/30"
+      className="relative flex min-h-(--app-height) flex-col bg-background sm:bg-muted/40"
     >
       <header
         id="login-header"
         data-test-id="login-header"
-        className="flex items-center justify-between px-6 py-5 sm:px-10"
+        className="relative flex items-center justify-between px-6 pt-14 sm:justify-center sm:pt-20"
       >
-        <span
-          id="login-access-label"
-          data-test-id="login-access-label"
-          className="text-sm text-muted-foreground"
+        <div
+          id="login-brand"
+          data-test-id="login-brand"
+          className="flex items-center gap-3"
         >
-          Acceso a Ni Wallet
-        </span>
-        <ModeToggle />
+          <AppLogo width={40} height={40} />
+          <span
+            id="login-brand-name"
+            data-test-id="login-brand-name"
+            className="text-xl font-semibold tracking-tight"
+          >
+            Ni Wallet
+          </span>
+        </div>
+        <div className="sm:absolute sm:top-6 sm:right-10">
+          <ModeToggle className="w-10 h-10" />
+        </div>
       </header>
       <main
         id="login-main"
         data-test-id="login-main"
-        className="flex flex-1 items-center justify-center px-5 py-5 sm:py-16"
+        className="flex flex-1 justify-center px-6 pt-20 pb-12 sm:pt-8 sm:pb-16"
       >
         <div
           id="login-content"
           data-test-id="login-content"
-          className="w-full max-w-md"
+          className="w-full max-w-123"
         >
-          <div
-            id="login-brand"
-            data-test-id="login-brand"
-            className="mb-6 flex items-center justify-center gap-3"
-          >
-            <AppLogo width={40} height={40} />
-            <span
-              id="login-brand-name"
-              data-test-id="login-brand-name"
-              className="text-xl font-semibold tracking-tight"
-            >
-              Ni Wallet
-            </span>
-          </div>
           <Card
             id="login-card"
             data-test-id="login-card"
             aria-labelledby="login-title"
-            className="gap-6 rounded-2xl py-6 shadow-sm sm:gap-8 sm:py-9"
+            className="gap-7 border-0 bg-transparent py-0 ring-0 sm:rounded-3xl sm:border sm:bg-card sm:py-9"
           >
             <CardHeader
               id="login-intro"
               data-test-id="login-intro"
-              className="gap-2 px-6 sm:px-9"
+              className="gap-2 px-0 sm:px-9"
             >
-              <p
-                id="login-eyebrow"
-                data-test-id="login-eyebrow"
-                className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-              >
-                Tu espacio financiero
-              </p>
               <h1
                 id="login-title"
                 data-test-id="login-title"
-                className="text-2xl font-semibold tracking-tight sm:text-3xl"
+                className="text-3xl font-bold tracking-tight"
               >
-                Qué bueno verte de nuevo
+                Inicia sesión
               </h1>
-              <CardDescription
-                id="login-description"
-                data-test-id="login-description"
-                className="text-sm leading-relaxed text-muted-foreground"
-              >
-                Ingresa tus datos para iniciar sesión en Ni Wallet.
-              </CardDescription>
             </CardHeader>
             <CardContent
               id="login-card-content"
               data-test-id="login-card-content"
-              className="px-6 sm:px-9"
+              className="px-0 sm:px-9"
             >
               <LoginForm />
             </CardContent>
           </Card>
-          <p
-            id="login-footer"
-            data-test-id="login-footer"
-            className="mt-6 text-center text-xs text-muted-foreground"
-          >
-            Un paso más cerca de ordenar tus finanzas.
-            <ArrowUpRight aria-hidden="true" className="ml-1 inline size-3.5" />
-          </p>
         </div>
       </main>
     </div>

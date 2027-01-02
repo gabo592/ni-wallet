@@ -2,7 +2,7 @@
 
 import { Controller } from 'react-hook-form';
 import Link from 'next/link';
-import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import {
   Field,
   FieldError,
@@ -16,7 +16,6 @@ import {
   InputGroupAddon,
   InputGroupButton,
 } from '@/components/ui/input-group';
-import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { useLoginForm } from '../hooks/use-login-form';
 
@@ -70,7 +69,7 @@ export function LoginForm() {
                 data-test-id="login-email"
                 aria-required="true"
                 type="email"
-                className="h-12 px-3.5"
+                className="h-14 px-3.5 sm:h-12"
                 aria-invalid={fieldState.invalid}
                 aria-describedby={
                   fieldState.error ? 'login-email-error' : undefined
@@ -109,7 +108,7 @@ export function LoginForm() {
               <InputGroup
                 id="login-password-control"
                 data-test-id="login-password-control"
-                className="h-12"
+                className="h-14 sm:h-12"
               >
                 <InputGroupInput
                   {...field}
@@ -117,12 +116,12 @@ export function LoginForm() {
                   data-test-id="login-password"
                   aria-required="true"
                   type={showPassword ? 'text' : 'password'}
-                  className="h-12 px-3.5"
+                  className="h-full px-3.5"
                   aria-invalid={fieldState.invalid}
                   aria-describedby={
                     fieldState.error ? 'login-password-error' : undefined
                   }
-                  placeholder="Ingresa tu contraseña"
+
                   autoComplete="current-password"
                 />
                 <InputGroupAddon
@@ -169,40 +168,26 @@ export function LoginForm() {
             id="login-submit"
             data-test-id="login-submit"
             type="submit"
-            className="mt-1 h-12 w-full gap-2"
+            className="mt-1 h-14 w-full gap-2 sm:h-12"
             disabled={pending}
           >
             {pending ? (
-              <Loader2 aria-hidden="true" className="animate-spin" />
+              <Loader2
+                aria-hidden="true"
+                className="motion-safe:animate-spin"
+              />
             ) : null}
             {pending ? 'Iniciando sesión…' : 'Iniciar sesión'}
-            {!pending && <ArrowRight aria-hidden="true" />}
           </Button>
         </Field>
       </FieldGroup>
-      <div
-        id="login-register"
-        data-test-id="login-register"
-        className="mt-7 text-center"
-      >
-        <Separator
-          id="login-register-separator"
-          data-test-id="login-register-separator"
-          className="mb-6"
-        />
-        <p
-          id="login-register-prompt"
-          data-test-id="login-register-prompt"
-          className="text-sm text-muted-foreground"
-        >
-          ¿Es tu primera vez en Ni Wallet?
-        </p>
+      <div id="login-register" data-test-id="login-register" className="mt-4">
         <Button
           id="login-register-button"
           data-test-id="login-register-button"
           nativeButton={false}
           variant="outline"
-          className="mt-3 h-11 w-full"
+          className="h-14 w-full sm:h-12"
           render={<Link href="/auth/register" />}
         >
           Crear una cuenta
