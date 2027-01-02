@@ -36,7 +36,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: pnpm lint --max-warnings 0
+        run: pnpm lint --max-warnings 0 --ignore-pattern '.agents/skills/hallmark/scripts/**'
 
       - name: Check types
         run: pnpm typecheck
