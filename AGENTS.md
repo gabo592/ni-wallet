@@ -39,39 +39,34 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- BEGIN:ni-wallet-project-context -->
 
-## Project conventions
+## Project context
 
-- Ni Wallet is a personal finance PWA using Next.js App Router, React 19, strict TypeScript, Tailwind CSS 4, shadcn/ui with Base UI, Supabase and Vercel. Use the pnpm version pinned in package.json. Preserve local changes and keep work focused. Reuse existing components and patterns. Avoid unrelated refactors, redesigns and dependencies.
-- Write UI copy and metadata in Spanish. Write project Markdown, comments, developer diagnostics and test titles in English. Keep assertions against Spanish product copy in Spanish.
-- Read only the relevant sections of [implementation and verification details](docs/agent-workflows.md) for architecture, forms, auth, security, SEO/PWA or testing. Use [feature documentation](features/README.md) and [database documentation](supabase/README.md) for the current feature and schema.
+Ni Wallet is a personal finance PWA built with Next.js App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui with Base UI, Supabase and Vercel. The [root README](README.md) describes the available modules, financial rules and local setup.
 
-## Skills
+## Engineering workflow
 
-Use the smallest set directly relevant to the task. Read the skill entrypoint, then only the references required for the change. Combine skills only when they cover distinct responsibilities. Installed Next.js guides take precedence for framework behavior.
+Read [ni-wallet-engineering](.agents/skills/ni-wallet-engineering/SKILL.md) at the start of every repository task, including reviews and documentation changes. It governs all code work in this repository, from planning and implementation through review and verification. Use relevant supporting skills within its architecture, conventions, and verification requirements. If supporting guidance conflicts with those standards, follow `ni-wallet-engineering`. Consult the installed Next.js guides for behavior specific to the project's version.
 
-| Implicit skill                   | Use when                                                                                                                                |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| next-best-practices              | Changing or reviewing App Router behavior, server/client boundaries or framework APIs                                                   |
-| vercel-react-best-practices      | Addressing rendering, fetching or bundle performance                                                                                    |
-| supabase-postgres-best-practices | Working on SQL, migrations, RLS, transactional RPCs or database performance                                                             |
-| shadcn                           | Selecting, changing or composing shadcn primitives and registry components                                                              |
-| ni-wallet-financial-rules        | Changing or testing monetary meaning, balances, transfers, budgets or reporting. Pair with the Postgres skill when persistence changes. |
+## Supporting skills
 
-Invoke these skills explicitly when requested. Use $frontend-design for visual direction, $playwright-cli for exploratory browser workflows, $web-design-guidelines for interface audits and $vercel-composition-patterns for complex reusable React APIs.
+| Skill                                                                              | When to use it                                                                                                                                |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [frontend-design](.agents/skills/frontend-design/SKILL.md)                         | Guide visual direction for new UI or an explicitly requested redesign while preserving the project's component and accessibility conventions. |
+| [hallmark](.agents/skills/hallmark/SKILL.md)                                       | Design a new website or page, or use it when requested by name. Apply it to an existing design only when explicitly invoked.                  |
+| [vercel-react-best-practices](.agents/skills/vercel-react-best-practices/SKILL.md) | Evaluate React and Next.js rendering, data fetching, and bundle performance.                                                                  |
+| [ponytail](.agents/skills/ponytail/SKILL.md)                                       | Keep code changes small and avoid unnecessary abstractions while meeting the engineering and verification requirements.                       |
+| [backlog](.agents/skills/backlog/SKILL.md)                                         | On explicit request, turn a feature idea into a backlog of vertical user stories.                                                             |
+| [story](.agents/skills/story/SKILL.md)                                             | On explicit request, refine one backlog story into acceptance criteria and an implementation plan.                                            |
+| [pair](.agents/skills/pair/SKILL.md)                                               | On explicit request, work through a refined story in small, test-driven pair-programming steps.                                               |
+| `context7-mcp`                                                                     | Use this user-installed skill to retrieve current library and platform documentation through Context7.                                        |
 
-## Implementation guardrails
+## Configured MCP servers
 
-- Keep routes thin and server-rendered. Server Components load initial data, Client Components handle interaction, and hooks coordinate forms and action results. Private reads use server-only modules. Keep dependency flow from app to features to shared components and lib.
-- Keep filter/search/pagination state in the URL. Validate forms with shared Zod schemas and validate again in Server Actions. Await mutations, expose pending state and return safe, typed results. Keep required fields and validation accessible.
-- Use installed Base UI shadcn components, existing selectors, responsive mobile-first layouts and system/light/dark themes. Preserve Spanish auth feedback through Sonner and inline field errors.
-- Verify identity and resource access for every private operation. Use request-scoped typed Supabase clients, the public key with the user session, and RLS for tables and storage. Preserve proxy refresh cookies and cache headers. Keep private data out of shared caches and client payloads. Generate database types from the actual schema.
-- Preserve the implemented financial rules and historical monetary values. Use currency-aware exact arithmetic and atomic Postgres writes for multi-step operations. Check affected daily closings for movement changes. Verify ownership and concurrency at the database boundary.
-- Keep app routes private except /auth and its subroutes. Preserve the existing noindex, canonical URL and offline-cache behavior.
+| Server      | Use                                                                                                                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `context7`  | Fetch current documentation for libraries, frameworks, SDKs, APIs, CLIs, and cloud services. Start with `resolve-library-id` unless an exact library ID is supplied, then use `query-docs` for each distinct concept. Match the version used by the project and cross-check the installed Next.js guides when applicable. |
+| `node_repl` | Run temporary JavaScript or TypeScript checks in a persistent session when useful. Use the repository's standard verification commands for project checks.                                                                                                                                                                |
 
-## Verification
-
-- Run checks relevant to the change. For structural app changes, run pnpm lint, pnpm typecheck and pnpm build. Review relevant warning, deprecation and Tailwind diagnostics. Document which checks actually ran.
-- Keep one same-basename and same-extension Vitest suite per testable source in its local tests/ directory. Keep E2E in tests/e2e and pgTAP in supabase/tests/database. Preserve the 90% floors for lines, statements, functions and branches and the existing coverage scope.
-- Use mocks for unit boundary tests and local Supabase for actual Auth, RLS and atomicity checks. Never run signup/login fixtures against production.
+Server configuration is user-scoped. Check which tools the current session exposes before relying on a configured server.
 
 <!-- END:ni-wallet-project-context -->
