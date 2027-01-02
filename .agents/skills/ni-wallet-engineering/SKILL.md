@@ -11,6 +11,13 @@ Read this skill at the start of every repository task. Apply the repository-wide
 - Write UI copy and metadata in Spanish. Write comments, developer diagnostics, test titles and technical agent documentation in English. Keep assertions against Spanish product copy in Spanish.
 - Read the relevant installed Next.js guide under node_modules/next/dist/docs/ before writing code. Use installed types and version-matched guides when checking framework APIs.
 
+## Git and pull requests
+
+1. Before editing, use GitHub CLI to verify the latest commit on remote main. Fetch and fast-forward local main, then remove stale local branches whose work has been merged. Verify squash merges through their PRs and preserve branches with unpublished work.
+2. Always create a new branch from the updated main and do all work there.
+3. When the changes are ready and verified, ask: "May I publish the changes?" Wait for approval before creating an English-language commit, pushing the branch, and opening a pull request targeting main.
+4. After opening the pull request, ask the user to confirm whether they merged it or want you to verify the checks and merge it. Wait for that decision.
+
 ## Architecture and dependencies
 
 Feature-based architecture with lightweight internal layers. Keep directories at the project root; do not migrate to `src/` without a concrete reason.
