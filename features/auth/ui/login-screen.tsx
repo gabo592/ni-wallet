@@ -47,7 +47,7 @@ export function LoginScreen() {
             id="login-card"
             data-test-id="login-card"
             aria-labelledby="login-title"
-            className="gap-7 border-0 bg-transparent py-0 ring-0 sm:rounded-3xl sm:border sm:bg-card sm:py-9"
+            className="gap-7 overflow-visible border-0 bg-transparent py-0 ring-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:bg-card sm:py-9"
           >
             <CardHeader
               id="login-intro"
